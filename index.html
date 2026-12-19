@@ -1,229 +1,488 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="title" content="Vision–Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="VLM reward models for robot manipulation are worse at telling successes from near-misses than from gross failures, which erases 30–61% of their best-of-3 advantage.">
-<meta name="keywords" content="reward models, vision-language models, robot manipulation, near-miss, LIBERO, evaluation, benchmark">
-<meta name="author" content="Kevin Yang, Kanpat Vesessook, Aaron Zhang">
-<meta name="robots" content="index, follow">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://nearmiss-eval.github.io/">
 <link rel="canonical" href="https://nearmiss-eval.github.io/">
 <meta property="og:title" content="Vision–Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation">
 <meta property="og:description" content="VLM reward models for robot manipulation are worse at telling successes from near-misses than from gross failures, which erases 30–61% of their best-of-3 advantage.">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Vision–Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation">
-<meta name="twitter:description" content="VLM reward models for robot manipulation are worse at telling successes from near-misses than from gross failures, which erases 30–61% of their best-of-3 advantage.">
-<meta name="citation_title" content="Vision–Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation">
-<meta name="citation_author" content="Yang, Kevin">
-<meta name="citation_author" content="Vesessook, Kanpat">
-<meta name="citation_author" content="Zhang, Aaron">
-<meta name="citation_publication_date" content="2027">
-<meta name="citation_conference_title" content="International Conference on Learning Representations">
-<title>Vision–Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="static/css/bulma.min.css">
-<link rel="stylesheet" href="static/css/index.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script defer src="static/js/fontawesome.all.min.js"></script>
-<script defer src="static/js/index.js"></script>
+<title>Near-Miss · Vision-language reward models in robot manipulation</title>
 <style>
-:root{
-  --bg:#ffffff; --alt:#f8fafc; --panel:#ffffff; --ink:#1e293b; --text:#4a4a4a; --muted:#6b6b6b; --line:#e2e2e2;
-  --ok:#1d6fb8; --ok-soft:#e3eef8; --miss:#c2410c; --miss-soft:#fbe9df; --neutral:#9a9a9a;
-  --link:#1d6fb8; --foot:#ffffff;
-  --display:"Inter","Segoe UI",sans-serif;
-  --body:"Inter","Segoe UI",sans-serif;
-  color-scheme:light;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-img,video{max-width:100%;display:block}
-:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-.mono{font-variant-numeric:tabular-nums;font-weight:600}
-
-
-h3{font-family:var(--display);color:var(--ink);text-wrap:balance;margin:0}
-h3{font-weight:700;font-size:18px;line-height:1.3}
-p{margin:0;max-width:none}
-.lede{font-size:17px}
-.nm-tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--miss);font-weight:600}
-
-
-
-.stack{display:flex;flex-direction:column;gap:14px}
-.stack-lg{display:flex;flex-direction:column;gap:28px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
-.cols>*{min-width:0}
-.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px;align-items:start}
-@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
-
-.nm-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
-.plate{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0}
-.plate img{width:100%;height:auto}
-figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.5}
-.scroll{overflow-x:auto}
-
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 0}
-.stat{padding:2px 18px;text-align:center;border-left:1px solid var(--line)}
-.stat:first-child{border-left:0}
-@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border-left:0}}
-.stat b{display:block;color:var(--ink);font-weight:700;font-size:26px;line-height:1.25;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stat span{font-size:13px;color:var(--muted);line-height:1.45;display:block;margin-top:4px}
-.stat b span{display:inline;margin:0;font-size:14px;font-weight:500;color:var(--muted)}
-
-.explorer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
-@media(max-width:760px){.explorer{grid-template-columns:minmax(0,1fr)}}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:inherit;font-size:13.5px;font-weight:600;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
-.chip:hover{transform:translateY(-1px)}
-.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.screen{position:relative;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:1}
-.screen video{width:100%;height:100%;object-fit:cover}
-.screen .badge{position:absolute;left:10px;top:10px;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:4px;background:#fff;color:var(--ink)}
-.ruler{position:relative;height:104px;margin-top:14px;border-radius:6px;background:linear-gradient(90deg,var(--ok-soft) 0 50%,var(--miss-soft) 50% 100%)}
-.ruler::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--ink)}
-.ruler .bl{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:#fff;border:1px solid var(--ink);color:var(--ink);border-radius:999px;font-size:11.5px;font-weight:600;padding:0 8px;line-height:18px}
-.ruler .side{position:absolute;bottom:4px;font-size:11.5px;color:var(--muted);font-weight:600}
-.stop{position:absolute;top:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;padding:2px 4px}
-.stop i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ok);background:#fff;display:block}
-.stop.f i{border-color:var(--miss)}
-.stop[aria-pressed="true"] i{background:var(--ok);box-shadow:0 0 0 4px #fff}
-.stop.f[aria-pressed="true"] i{background:var(--miss)}
-.stop span{font-size:12.5px;font-weight:600}
-.verdicts{display:flex;flex-direction:column}
-.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4;color:var(--ink)}
-.vrow small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
-.vrow.truth{border-bottom:2px solid var(--ink);font-weight:600}
-.pill{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:4px;white-space:nowrap}
-.pill.s{background:var(--ok-soft);color:#154f85}
-.pill.f{background:var(--miss-soft);color:#8f300a}
-.pill.wrong{outline:2px solid var(--ink);outline-offset:1px}
-.wrongtxt{font-size:12px;font-weight:700;margin-right:6px;color:var(--ink)}
-.meter{display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:8px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--neutral)}
-.note{font-size:14.5px;border-left:3px solid var(--miss);padding-left:12px;line-height:1.55}
-
-.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.qcard{border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;cursor:pointer;font:inherit;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:8px}
-.qcard:hover:not(:disabled){border-color:var(--ink)}
-.qcard:disabled{cursor:default}
-.qcard.isfail{border-color:var(--miss);background:var(--miss-soft)}
-.qcard.isok{border-color:var(--ok);background:var(--ok-soft)}
-.qcard span{font-size:13.5px;font-weight:600;padding:0 4px 2px}
-.btn{font:inherit;font-weight:600;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
-.btn:hover{transform:translateY(-1px)}
-.btn.ghost{background:#fff;color:var(--ink)}
-
-svg text{font-family:var(--body);fill:var(--ink)}
-svg .mut{fill:var(--muted)}
-svg .num{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
-svg .grid{stroke:var(--line);stroke-width:1}
-svg .ref{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
-svg .bar{stroke:var(--neutral);stroke-width:3;stroke-linecap:round;opacity:.55}
-svg .a{fill:#fff;stroke:var(--miss);stroke-width:2.5}
-svg .b{fill:var(--ok);stroke:#fff;stroke-width:2}
-svg .off .a{stroke:var(--neutral)} svg .off .b{fill:var(--neutral)} svg .off text{fill:var(--muted)}
-svg .hit{fill:transparent} svg .hit:hover{fill:var(--line);opacity:.45}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--muted)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.legend .la{border:2.5px solid var(--miss)} .legend .lb{background:var(--ok)} .legend .lg{background:var(--neutral)}
-#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:7px 10px;border-radius:4px;max-width:260px;display:none;line-height:1.4}
-#tip b{display:block}
-.kept{display:grid;grid-template-columns:128px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14.5px;color:var(--ink)}
-.kept .track{height:16px;border-radius:4px;overflow:hidden;display:flex;gap:2px;background:#fff}
-.kept .track i{display:block;height:100%;background:var(--ok)}
-.kept .track u{display:block;height:100%;flex:1;background:repeating-linear-gradient(135deg,var(--miss) 0 3px,var(--miss-soft) 3px 7px)}
-.varbar{display:flex;gap:2px;height:30px;border-radius:4px;overflow:hidden}
-.varbar div{display:flex;align-items:center;padding:0 8px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden}
-.varbar .t{background:var(--miss);color:#fff}.varbar .j{background:var(--ok);color:#fff;padding:0 3px}.varbar .r{background:var(--line);color:var(--ink)}
-
-.bis .row{animation:none}
-.bis.play .row{animation:pop .45s both}
-@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.bis.play .row{animation:none}html{scroll-behavior:auto}.chip:hover,.btn:hover{transform:none}}
-ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:18px}
-ol.steps li{counter-increment:s;border-top:1px solid var(--line);padding-top:12px}
-ol.steps li::before{content:counter(s,decimal-leading-zero);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
-ol.steps p{font-size:15.5px;margin-top:4px}
-ol.steps h3{font-size:17px}
-
-/* plain project-page layout: centered title block, alternating white and grey bands */
-h3{font-family:var(--body);font-weight:600;font-size:20px}
-.nm-panel h3,.steps h3,.vhead h3{font-size:17px}
-section.nm{padding:48px 0}
-section.nm.alt{background:var(--alt);border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
-.summary{text-align:justify;max-width:none}
-.nm-tag{color:var(--muted)}
-.nm-panel,.plate{border-radius:8px}
-figure.plain{margin:0}
-.cap{font-size:13.5px;color:var(--muted);text-align:center;line-height:1.5}
-.cap b{color:var(--text)}
-ol.steps.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 28px}
-
-/* fit the page's own sections into the project-page template */
-section.nm{color:var(--text);line-height:1.7}
-section.nm a{color:var(--link)}
-section.nm .title.is-3{margin-bottom:.25rem!important}
-section.nm h3{margin:0}
-.abstract-stats{margin-top:1.75rem;text-align:left}
+html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#edf1f0}
+canvas{display:block;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body{position:relative;isolation:isolate}
+body > canvas{position:absolute;inset:0;background:transparent;z-index:1}
+#aperture{display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:0;transform-origin:0 0;background:#faf9f5;overflow:hidden;pointer-events:none;visibility:hidden}
+#journal{display:block;overflow:hidden;flex:none}
 </style>
-</head>
+<style>/* The first usable control is ordinary HTML, independent of the renderer. */
+body{--se:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--brown:#4e3629;--ink:#000;--red:#c00404;--mut:#687078;--line:#d9d9d9}
+#plain{position:absolute;z-index:5;right:14px;top:12px;background:#fff;color:var(--brown);font:500 15px/1.45 var(--ui);padding:8px 13px;border:1px solid #b7b09c;text-underline-offset:3px}
+body.reading #plain:not(:focus){clip-path:inset(100%);pointer-events:none}
+#start{position:absolute;inset:0;z-index:4;background:#fff;overflow:auto}
+#start>div{max-width:780px;margin:8vh auto;padding:38px 6%;font:18px/1.6 var(--ui);color:#222}
+#start h1{font:700 clamp(26px,4vw,44px)/1.15 var(--se);color:var(--brown)}
+#start a{color:var(--brown);text-underline-offset:4px}
+#start small{color:var(--red);font-weight:600}
+#start .legacy{display:none}
+#start .legacy:target{display:block}
+#quizView{position:absolute;top:0;left:0;display:grid;place-items:center;overflow:hidden;transform-origin:0 0;visibility:hidden;pointer-events:none;background:white}
+#station{container-type:size;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;overflow:auto;position:relative;background:white;color:var(--ink);font:16px/1.48 var(--ui)}
+#station *{box-sizing:border-box}
+#station button{cursor:pointer;color:var(--brown);background:none;border:none;font:inherit;padding:0;text-underline-offset:4px}
+#station button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#station nav{display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:var(--brown);color:white;font:700 21px var(--se);height:46px}
+#station nav button{font:15px var(--ui);color:inherit;min-height:42px}
+#station nav button:hover,#playPair:hover,#resetQuiz:hover{text-decoration:underline}
+#station article{width:min(91%,1010px);margin:auto;padding:clamp(12px,2.5cqh,22px) 0 22px}
+#station h2{font:700 clamp(26px,4.8cqh,39px)/1.12 var(--se);letter-spacing:-.013em;color:var(--brown);margin:0}
+#station h2::after{content:'';display:block;border-bottom:2px solid var(--red);width:48px;margin-top:7px}
+#station header,#station .pairFoot,#station .pairBtns{display:flex;justify-content:space-between;align-items:center;gap:14px}
+#station #qScore{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--brown);font-weight:550}
+#station #qTask{font-size:clamp(15px,1.7cqw,18px);font-weight:500;margin:12px 0 15px;text-wrap:pretty}
+#station .quiz{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2cqw,24px);width:min(100%,max(490px,calc(200cqh - 670px)),852px);margin:auto}
+#station .qcard{position:relative;min-width:0;text-align:left;color:var(--brown);align-self:start}
+#station .qcard video{display:block;width:100%;aspect-ratio:1;background:#efece5;object-fit:cover}
+#station .qcard span{display:block;text-align:center;font-weight:600;font-size:clamp(14px,1.7cqw,17px);padding:7px 0;border-bottom:2px solid var(--line)}
+#station .qcard:hover:enabled span{background:#efece5;border-color:var(--brown)}
+#station .qcard:disabled{opacity:1;cursor:default}
+#station .qcard.isok span{border-color:#008672;color:#003c71}
+#station .qcard.isfail span{border-color:var(--red);color:var(--red)}
+#station .pairFoot{margin-top:14px}
+#station #qReveal{font-size:16px;line-height:1.42;margin:0;max-width:650px}
+#station .pairBtns{font-size:15px;flex:none}
+#station .pairBtns button{padding:9px 2px;white-space:nowrap}
+#station #qNext{background:var(--brown);color:white;padding:9px 17px}
+#station #qNext:hover{background:#003c71}
+#station [hidden]{display:none}
+@container(max-width:745px){
+ #station header,#station .pairFoot{align-items:flex-start;flex-direction:column;gap:10px}
+ #station #qScore{font-size:15px}
+ #station .pairBtns{width:100%;justify-content:flex-start;flex-wrap:wrap;gap:5px 16px}
+ #station #qNext{margin-left:auto}
+ #station nav{font-size:18px}
+ #station article{padding-top:24px}
+ #station #qReveal{font-size:15px}
+ #station .qcard span{font-size:14px;min-height:54px}
+ #station .quiz{width:min(100%,620px)}
+}
+@container(max-height:485px) and (min-width:560px){
+ #station article{padding:10px 0}
+ #station nav{height:34px;font-size:17px}
+ #station header,#station .pairFoot{flex-direction:row;align-items:center}
+ #station h2{font-size:21px}
+ #station #qTask,#station .pairFoot{margin:5px 0;font-size:14px}
+ #station .quiz{width:min(80%,max(292px,200cqh - 400px))}
+ #station #qReveal,#station .pairBtns{font-size:13px}
+ #station .pairBtns{width:auto}
+ #station .qcard span{min-height:0;padding:2px}
+}
+@media (max-width:480px) {
+  #station .qcard span {text-wrap:balance;min-height:58px}
+}
+
+</style></head>
 <body>
+<a id="plain" href="research/">Read without 3D</a>
+<div id="start"><div><small>ICLR 2027</small>
+<h1>Vision-Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation</h1>
+<p>Kevin Yang, Kanpat Vesessook and Aaron Zhang</p><a class="legacy" name="main-content" href="research/#main-content">Open the linked research section →</a><a class="legacy" name="demo" href="research/#demo">Open the linked research section →</a><a class="legacy" name="explorer" href="research/#explorer">Open the linked research section →</a><a class="legacy" name="epChips" href="research/#epChips">Open the linked research section →</a><a class="legacy" name="exVideo" href="research/#exVideo">Open the linked research section →</a><a class="legacy" name="exBadge" href="research/#exBadge">Open the linked research section →</a><a class="legacy" name="exRuler" href="research/#exRuler">Open the linked research section →</a><a class="legacy" name="exTask" href="research/#exTask">Open the linked research section →</a><a class="legacy" name="exVerdicts" href="research/#exVerdicts">Open the linked research section →</a><a class="legacy" name="exNote" href="research/#exNote">Open the linked research section →</a><a class="legacy" name="summary" href="research/#summary">Open the linked research section →</a><a class="legacy" name="method" href="research/#method">Open the linked research section →</a><a class="legacy" name="bisReplay" href="research/#bisReplay">Open the linked research section →</a><a class="legacy" name="bis" href="research/#bis">Open the linked research section →</a><a class="legacy" name="ladder" href="research/#ladder">Open the linked research section →</a><a class="legacy" name="results" href="research/#results">Open the linked research section →</a><a class="legacy" name="gap" href="research/#gap">Open the linked research section →</a><a class="legacy" name="gapTabs" href="research/#gapTabs">Open the linked research section →</a><a class="legacy" name="gapChart" href="research/#gapChart">Open the linked research section →</a><a class="legacy" name="humanChart" href="research/#humanChart">Open the linked research section →</a><a class="legacy" name="cost" href="research/#cost">Open the linked research section →</a><a class="legacy" name="keptBars" href="research/#keptBars">Open the linked research section →</a><a class="legacy" name="bonChart" href="research/#bonChart">Open the linked research section →</a><a class="legacy" name="spot" href="research/#spot">Open the linked research section →</a><a class="legacy" name="qTask" href="research/#qTask">Open the linked research section →</a><a class="legacy" name="qScore" href="research/#qScore">Open the linked research section →</a><a class="legacy" name="qPair" href="research/#qPair">Open the linked research section →</a><a class="legacy" name="qReveal" href="research/#qReveal">Open the linked research section →</a><a class="legacy" name="qNext" href="research/#qNext">Open the linked research section →</a><a class="legacy" name="why" href="research/#why">Open the linked research section →</a><a class="legacy" name="recs" href="research/#recs">Open the linked research section →</a><a class="legacy" name="BibTeX" href="research/#BibTeX">Open the linked research section →</a><a class="legacy" name="bibtex-code" href="research/#bibtex-code">Open the linked research section →</a><a class="legacy" name="tip" href="research/#tip">Open the linked research section →</a>
+<p><a href="research/index.html">Read the research without 3D →</a></p>
+<noscript>The interactive lab uses JavaScript. The text version includes the paper, recordings and citation.</noscript>
+</div></div>
+<script>
+function followOriginalLink(){
+ const id=location.hash.slice(1);
+ const dest=document.getElementsByName(id)[0];
+ if(dest?.classList.contains('legacy')){location.replace(dest.href);return true}
+ return false
+}
+addEventListener('hashchange',followOriginalLink);
+if(location.protocol==='file:')document.getElementById('plain').setAttribute('href','research/index.html');
+if(location.protocol==='file:'){
+ document.querySelectorAll('a.legacy').forEach(a=>a.setAttribute('href',a.getAttribute('href').replace('research/','research/index.html')))
+}
+const forwarding=followOriginalLink();
+if(!forwarding)document.getElementById('start').hidden=true;
+</script>
+<canvas aria-label="Near-Miss robotics lab" aria-describedby="help"></canvas>
+<div class="sr" id="help">The camera moves to the display. Scroll to read and visit the experiments. Scroll back to reverse a visit, or tap to return to the article. Toggle 3D in the navigation bar for uninterrupted reading. T visits the robot bench, then goes overhead, then returns to your reading position. Number keys 1 and 2 compare trials. Escape returns to the entrance. Drag in the room or use the arrow keys to look. Tap the floor or use W A S D to walk. Enter opens the display.</div>
+<div role="status" class="sr"></div>
+<div id="aperture"><main id="journal" inert></main></div>
+<div id="quizView"><section id="station" aria-label="Quiz station" inert>
+<nav><span>Near-Miss</span><button id="backArticle">← Back to article</button></nav>
+<article>
+<header><h2>Which one failed?</h2><span id="qScore" aria-live="polite">Five pairs</span></header>
+<p id="qTask">Pick up the cream cheese and place it in the basket</p>
+<div class="quiz" id="qPair"><div class="qcard"><img alt="" width="256" height="256" style="width:100%;height:auto;display:block" src="media/ca536ec22f7c.jpg"><span>Clip A</span></div><div class="qcard"><img alt="" width="256" height="256" style="width:100%;height:auto;display:block" src="media/46f2feeacf02.jpg"><span>Clip B</span></div></div>
+<div class="pairFoot">
+<p id="qReveal" aria-live="polite"></p>
+<div class="pairBtns"><button id="playPair">Play</button><button id="resetQuiz">Reset</button><button id="qNext" hidden>Next pair</button></div>
+</div>
+</article></section></div>
+<template id="article-markup"><style>:host{display:block}
+*{box-sizing:border-box}
+#reader{
+  --brown:#4e3629;--red:#c00404;--ink:#000000;--mut:#687078;--line:#d9d9d9;
+  --se:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ok:#008672;--nr:var(--brown);--bad:var(--red);
+  --nav:48px;--col:min(91%,1050px);
+  position:relative;width:100%;height:100%;overflow:auto;overscroll-behavior:contain;
+  background:white;color:var(--ink);font:17px/1.7 var(--ui);touch-action:pan-y pinch-zoom;
+  scroll-padding-top:calc(var(--nav) + 12px);container-type:inline-size;
+  scrollbar-color:#98a4ae white;outline:none;user-select:text;-webkit-user-select:text
+}
+p,h1,h2,h3,figure{margin:0}
+a,button{color:var(--brown);font:inherit;text-underline-offset:.21em;text-decoration-thickness:1px;cursor:pointer}
+button{padding:0;border:none;background:none}
+a:hover,button:hover{color:var(--red);text-decoration:underline}
+button:focus-visible,a:focus-visible,input:focus-visible,video:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+::selection{background:#ace5f3;color:var(--ink)}
+sup{font-size:.69em;vertical-align:super;line-height:0}
+strong{font-weight:600;color:var(--ink)}
+img,video{max-width:100%;display:block}
+.bar{height:var(--nav);position:sticky;top:0;z-index:4;background:var(--brown);color:white}
+.navinner{margin:auto;width:var(--col);height:100%;display:flex;align-items:center;gap:26px}
+.navinner a,.navinner button{font-size:14.5px;color:white;text-decoration:none}
+.navinner a:hover,.navinner button:hover{text-decoration:underline}
+.navinner :focus-visible{outline-color:white}
+.navinner .project{font:bold 22px/1 var(--se);margin-right:auto;white-space:nowrap}
+.project span{font:14px var(--ui);padding-left:14px;margin-left:11px;border-left:1px solid #ffffff65}
+.navinner button{border-left:1px solid #ffffff59;padding-left:20px}
+.hero{text-align:center;background:#efece5;border-bottom:1px solid var(--line);padding:23px 20px 19px}
+.venue{font-size:13px;letter-spacing:.09em;font-weight:600;color:var(--red);margin-bottom:10px}
+h1{max-width:1000px;margin:auto;font:700 clamp(27px,3.38cqw,40px)/1.14 var(--se);letter-spacing:-.013em;color:var(--brown);text-wrap:balance}
+.authors{font-size:18px;margin:14px auto 3px;line-height:1.5}
+.authors span,.affil span{white-space:nowrap;display:inline-block}
+.affil{font-size:15px;color:var(--brown)}
+.affil span+span{margin-left:1.5em}
+.resources{display:flex;gap:27px;align-items:center;justify-content:center;margin:13px auto 0}
+.resources button,.resources a{font-size:15px;font-weight:550;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.resources button:hover,.resources a:hover{text-decoration:underline}
+.resources svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+main{width:var(--col);margin:0 auto;color:var(--ink)}
+section{margin:0 auto;padding-top:35px}
+#abstract{padding-top:25px;display:flow-root}
+h2,h3{font-family:var(--se);line-height:1.22;letter-spacing:-.01em;color:var(--brown);text-wrap:balance}
+h2{font-size:32px;margin:0 0 16px}
+h2::after{content:"";display:block;width:48px;border-bottom:2px solid var(--red);margin-top:6px}
+h3{font-size:25px;margin:0 0 11px}
+p+p,ol+p{margin-top:.92em}
+section>p{hyphens:manual}
+h1 span{white-space:nowrap}
+figcaption,.cap{font:15px/1.55 var(--ui);color:var(--mut);margin-top:12px}
+main figure{margin:24px auto}
+main figure:last-child{margin-bottom:0}
+figure>figcaption{border-left:2px solid var(--line);padding-left:13px}
+main .clips{float:left;width:45%;margin:5px 30px 12px 0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.clip{background:#f0f3f5;position:relative}
+.clip video{cursor:pointer;width:100%;aspect-ratio:1}
+.clip.off video{opacity:.52}
+.clip b{position:absolute;top:0;left:0;color:white;background:#4e3629e6;font:500 13px/1.6 var(--ui);padding:1px 9px;pointer-events:none}
+.ctl{font:14px/1.4 var(--ui);padding:4px 0 3px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line)}
+.ctl button{min-height:32px}
+.ctl input{min-width:35px;flex:1 1 78px;margin:0}
+#pp{width:39px;text-align:left;font-weight:550}
+#tm{font-size:12px;white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
+#source{font:inherit;background:white;color:var(--brown);border:0;max-width:77px;cursor:pointer}
+input[type=range]{accent-color:var(--brown);height:26px;cursor:pointer}
+.clips figcaption{font:italic 16px/1.44 var(--se);color:var(--mut);border:0;margin-top:8px;padding:0}
+.guess,.cap{font:14px/1.5 var(--ui);margin-top:7px}
+.guess button,.lk,.bw button,.end button{text-decoration:underline}
+.guess button{margin-left:12px;white-space:nowrap}
+.guess button[aria-pressed=true]{font-weight:700}
+.f1{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.k{font-size:14px;line-height:1.5;color:var(--mut)}
+.k b{display:block;margin:8px 0 1px;font-size:16px;font-weight:600;color:var(--ink)}
+.k img{width:100%}
+.lt{max-width:min(100%,930px);margin:auto}
+.ok{--c:var(--ok)}.nr{--c:var(--nr)}.bad{--c:var(--bad)}
+.ch,.bw{border-block:1px solid var(--line);padding:16px 0}
+.tabs{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:15px;margin-bottom:12px}
+.tabs button{border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{border-bottom-color:var(--brown);font-weight:600}
+.lg{font-size:14px;color:var(--mut);margin-left:auto}
+.lg b{display:inline-block;width:10px;height:10px;background:var(--nr);border-radius:50%;margin:0 6px 0 15px}
+.lg .g,.t .g{background:var(--ok)}
+.r{display:grid;grid-template-columns:11em 1fr 8.3em 5em;gap:0 1.1em;align-items:center;font:14.5px/2.3 var(--ui);border-top:1px solid #efece5;font-variant-numeric:tabular-nums}
+.r.ax{border-top:0;color:var(--mut);line-height:1.4;padding:4px 0}
+.r.x{color:var(--mut)}
+.r em{font-style:normal}
+.r>small{font-size:1em;text-align:right}
+.t{position:relative;height:2.3em;background:linear-gradient(#98a4ae,#98a4ae) 16.67% 0/1px 100% no-repeat,linear-gradient(#d9d9d9,#d9d9d9) 58.33% 0/1px 100% no-repeat;margin-right:1.25em}
+.ax .t{height:1.4em;background:none}
+.t small{position:absolute;transform:translateX(-50%);font-size:14px}
+.t small:last-child{transform:translateX(50%)}
+.t i,.t b{position:absolute;top:50%}
+.t i{height:2px;margin-top:-1px;background:var(--mut)}
+.t b{width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--nr)}
+#note{margin:15px 0 0;font-size:16px}
+.bw{display:grid;grid-template-columns:minmax(0,285px) 1fr;gap:28px;align-items:center}
+.bw label{display:block;font-size:16px}
+.bw input{display:block;width:100%;max-width:490px;margin:7px 0}
+.bw button{margin:8px 12px 0 0;font-size:15px}
+.bw svg{width:100%}
+svg .ok{fill:var(--ok)}svg .no{fill:var(--bad)}
+.vb{display:flex;height:30px;font:14px/30px var(--ui);overflow:hidden}
+.vb i{font-style:normal;text-align:center;color:white}
+.hb{display:grid;grid-template-columns:minmax(0,265px) 1fr;gap:7px 18px;align-items:center;margin-top:15px;font:15px/1.4 var(--ui)}
+.hb i{background:var(--c);color:white;min-width:4.3em;width:var(--w);padding:3px 9px;font-variant-numeric:tabular-nums;font-style:normal}
+ol{padding-left:1.5em}
+li{padding-left:.25em;margin-bottom:.3em}
+.end{padding:24px 18px 40px;margin-top:35px;border-top:1px solid var(--line);display:flex;justify-content:center;flex-wrap:wrap;gap:10px 25px;font-size:15px}
+@container (max-width:910px){
+  .project span{display:none}.navinner{gap:17px}
+  .ctl{flex-wrap:wrap;gap:4px 8px}#tm{display:none}
+  .r{font-size:14px;grid-template-columns:9em 1fr 7.8em 4.6em}
+  main .clips{width:47%;margin-right:21px}
+}
+@container (max-width:740px){
+  .navinner .more{display:none}
+  .navinner{gap:12px}.navinner .project{font-size:19px}
+  .navinner a,.navinner button{font-size:13px}.navinner button{padding-left:10px}
+  .hero{padding:18px 13px 15px}
+  .venue{font-size:12px;margin-bottom:6px}
+  h1{font-size:clamp(22px,5.65cqw,30px);line-height:1.18}
+  .authors{margin-top:11px;font-size:15px}
+  .affil{font-size:13px}.affil span+span{margin-left:.7em}
+  .resources{gap:15px;margin-top:11px}.resources button,.resources a{font-size:14px;gap:4px}
+  main{font-size:16px;line-height:1.6}
+  h2{font-size:26px;margin-bottom:12px}h3{font-size:22px}
+  #abstract{padding-top:18px}
+  main .clips{float:none;width:100%;margin:0 0 20px}
+  .f1{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .k,.k b{font-size:14px}
+  .ctl input{min-width:54px}
+  .lg{margin:0}.tabs{gap:8px 16px}
+  .r{grid-template-columns:7.5em 1fr 4em;gap:0 .65em;font-size:13px;line-height:1.45;padding:6px 0}
+  .r .t{height:1.25em;margin-right:6px}.r em{display:block;grid-column:1/3;grid-row:2;font-size:12px;color:var(--mut)}
+  .r.ax em,.ax .t small:nth-child(2){display:none}.t small{font-size:12px}
+  .bw{display:block}.bw svg{display:block;max-width:255px;margin:0 auto 16px}
+  .hb{font-size:13px;grid-template-columns:45% 1fr;gap:8px 3px}
+  .vb{font-size:12px}
+}
+@container(max-width:380px){.navinner .extra{display:none}.resources{gap:12px}.resources svg{width:14px}.ctl{font-size:13px}#source{max-width:65px}}
 
-<button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top"><i class="fas fa-chevron-up"></i></button>
+@media (max-height:640px) and (min-width:740px){
+ .hero{padding:12px 15px}.venue{font-size:11px;margin-bottom:5px}
+ h1{font-size:clamp(25px,3.15cqw,33px)}.authors{font-size:16px;margin:8px 0 1px}
+ .affil{font-size:14px}.resources{margin-top:6px}
+ #abstract{padding-top:15px}h2{font-size:27px;margin-bottom:10px}
+}
+@media(max-height:440px){.hero{padding:7px 10px}.hero .venue{display:none}#reader{--nav:37px}}
+#sheet{display:flow-root;position:relative}
+#reader{overflow-anchor:none}
+.navinner{gap:clamp(10px,1.8cqw,23px)}
+.navinner #motion{padding-left:0;border-left:0}
+#reader[data-still] .visit{display:none}
+.visit{margin:18px 0 6px;border-left:2px solid var(--line);padding:3px 0 3px 13px;color:var(--mut);font:italic 17px/1.5 var(--se)}
+.visit span{display:inline-block}.visit button{font:14px var(--ui);text-decoration:underline;white-space:nowrap;margin-left:11px}
+@container(max-width:1030px){.project span{display:none}}
+@container(max-width:825px){.navinner .more{display:none}}
+@container(max-width:490px){.navinner .extra{display:none}.navinner{gap:10px}}
+@container(max-width:355px){.navinner .project{font-size:16px}.navinner{gap:7px}.navinner button,.navinner a{font-size:12px}.navinner button{padding-left:6px}}
+.resources{gap:10px 23px;flex-wrap:wrap}
+.resources a,.resources button{min-height:24px}
+.resources .moreLinks{display:contents}
+#reader .resources a:hover,#reader .resources button:hover{text-decoration:underline}
+#reader .plainLink{font:14px var(--ui);text-decoration:underline;color:var(--brown)}
+#reader .stationLink{font-weight:600;text-decoration:underline}
+#reader .try{margin-top:15px;color:var(--brown)}
+#reader .try button{margin-right:6px}
+#reader .explorer{display:grid;grid-template-columns:minmax(0,41%) minmax(0,1fr);gap:32px;align-items:start}
+#reader .chips{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--line);margin:10px 0 18px}
+#reader .chip{font-size:15px;line-height:1.45;padding:10px 0 7px;border-bottom:2px solid transparent}
+#reader .chip[aria-pressed=true]{border-color:var(--brown);font-weight:600}
+#reader .explorer .screen{position:relative;background:#efece5;aspect-ratio:1}
+#exVideo{width:100%;height:100%;object-fit:cover}
+#exBadge{position:absolute;left:0;top:0;color:white;background:#4e3629ed;font-size:14px;padding:3px 9px;pointer-events:none}
+#reader .ruler{position:relative;height:97px;margin-top:8px;font-size:13px;background:linear-gradient(to right,#f0f3f5 50%,#efece5 50%)}
+.ruler .bl{position:absolute;left:50%;transform:translateX(-50%);top:2px;font-size:12px;white-space:nowrap}
+.ruler::before{content:'';position:absolute;height:68px;left:50%;top:25px;border-left:1px dashed var(--brown)}
+.ruler::after{content:'';position:absolute;top:34px;left:10%;right:10%;border-top:1px solid #687078}
+.ruler .side{position:absolute;bottom:3px;color:var(--brown);font-size:12px}
+#reader .stop{position:absolute;transform:translateX(-50%);display:grid;justify-items:center;gap:3px;width:20%;top:22px;z-index:1;padding:4px 0;font:600 14px/1.5 var(--ui)}
+.stop i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ok);background:white}
+.stop.f i{border-color:var(--red)}
+.stop[aria-pressed=true] i{background:var(--ok);box-shadow:0 0 0 3px white}
+.stop.f[aria-pressed=true] i{background:var(--red)}
+#exTask{font-size:clamp(19px,2.2cqw,24px);text-wrap:pretty}
+#exVerdicts .vrow{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:16px;line-height:1.4}
+#exVerdicts .truth{border-bottom:2px solid var(--brown);font-weight:600}
+.vrow small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.pill{font-size:15px;font-weight:600}
+.pill.s{color:var(--ok)}.pill.f{color:var(--red)}
+.wrongtxt{font-size:13px;margin-right:10px}
+.meter{display:inline-block;width:76px;height:8px;background:var(--line);margin-right:8px}
+.meter i{display:block;height:100%;background:var(--brown)}
+#exNote{margin-top:14px;padding-left:12px;border-left:2px solid var(--red);font:italic 18px/1.5 var(--se);color:var(--brown)}
+#reader .bib{display:flex;gap:12px;justify-content:space-between;align-items:baseline}
+#bibtex-code{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f3f5;padding:1em;font-size:14px;line-height:1.5}
+#reader .credit{font-size:14px;line-height:1.55;color:var(--mut)}
+#reader .credit a{color:var(--brown)}
+#reader .evalLinks{font-size:15px;padding-top:12px}
+@container(max-width:880px){
+ #reader .explorer{gap:20px}
+ #reader .chip{font-size:14px}
+ .meter{width:50px}
+}
+@container(max-width:740px){
+ #reader .explorer{display:block}
+ #reader .explorer>div:first-child{max-width:425px;margin:0 auto 18px}
+ #reader .chips{gap:0 14px}
+ #reader .chip{padding:8px 0 5px}
+ .resources{gap:6px 15px}
+ .resources .moreLinks{display:flex;width:100%;flex-wrap:wrap;justify-content:center;gap:4px 16px}
+ .resources a,.resources button{font-size:14px}
+ #exVerdicts .vrow{font-size:15px}
+ .vrow small{font-size:12.5px}
+ .wrongtxt{margin-right:6px}
+}
+@container(max-width:380px){
+ .resources,.resources .moreLinks{gap:4px 9px}
+ .resources a,.resources button{font-size:13px}
+ .meter{display:none}
+}
+#reader #demo h2{margin-bottom:10px}
+#reader #demo .chips{margin-top:6px;margin-bottom:14px}
+#reader #demo .explorer{grid-template-columns:minmax(0,min(41%,clamp(270px,calc(92vh - 352px),430px))) minmax(0,1fr)}
+#reader #demo .ruler{height:93px}
+@container(max-width:740px){
+ #reader #demo .chips{margin-top:4px;margin-bottom:10px}
+ #reader #demo .explorer>div:first-child{max-width: min(100%,clamp(265px,calc(85vh - 395px),425px))}
+ #reader #demo .chip{font-size:13px}
+}
 
-<main id="main-content">
-<section class="hero">
-  <div class="hero-body">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">Vision–Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation</h1>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">Kevin Yang<sup>1,2</sup>,</span>
-            <span class="author-block">Kanpat Vesessook<sup>1</sup>,</span>
-            <span class="author-block">Aaron Zhang<sup>1</sup></span>
-          </div>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block"><sup>1</sup>Brown University &nbsp; <sup>2</sup>AI<sup>2</sup> Robotics<br>ICLR 2027</span>
-          </div>
-          <div class="column has-text-centered">
-            <div class="publication-links">
-              <span class="link-block">
-                <a href="https://github.com/Keviny2007/nearmiss/blob/main/paper/main.pdf" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://github.com/Keviny2007/nearmiss" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://github.com/Keviny2007/nearmiss/tree/main/results" target="_blank" class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon"><i class="fas fa-database"></i></span><span>Data</span>
-                </a>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+#reader details{clear:both;margin:21px 0 0;border-block:1px solid var(--line)}
+#reader details+details{border-top:0;margin-top:0}
+#reader details summary{cursor:pointer;color:var(--brown);padding:14px 2px;font:600 20px/1.34 var(--se);display:flex;align-items:baseline;gap:12px;list-style:none}
+#reader details summary::-webkit-details-marker{display:none}
+#reader details summary::before{content:'+';font:400 21px/1 var(--ui);width:15px;flex:none;color:var(--red)}
+#reader details[open] summary::before{content:'−'}
+#reader details summary:hover{color:var(--red)}
+#reader details summary:focus-visible{outline:2px solid var(--red)}
+#reader details p{padding-inline:29px 12px;font-size:.96em}
+#reader details .cite{margin:12px 0 19px;font-size:15px}
+#reader .try{margin:12px 0 20px}
+#reader #exploreTrial{margin-top:6px}
+@container(max-width:740px){
+ #reader details summary{font-size:18px;gap:8px}
+ #reader details p{padding:0}
+}
+@media (max-width:480px) {
+  /* Keep the labels separate from the success and failure captions on short screens. */
+  #reader #exRuler .stop span {white-space:nowrap;font-size:13px}
+  #reader #exRuler .stop {row-gap:2px}
+  #reader .navinner :is(a,button):not(.extra):not(.more) {display:inline-flex;align-items:center;min-height:42px;white-space:nowrap}
+  #reader .navinner button {border-left:0;position:relative}
+  #reader .navinner button::before {position:absolute;left:0;height:21px;border-left:1px solid #ffffff59;content:""}
+  #reader .navinner #motion::before {border:0}
+  #reader :is(.guess button,.tabs button,.lk,.try button,.visit button,.end a,.end button,.bw button,#source) {min-height:36px}
+  #reader .ctl :is(input,button) {min-height:36px}
+  #reader .ctl [data-k="speed"] {min-width:30px}
+  #reader .resources :is(button,a) {min-height:32px}
+  #reader .resources,.resources .moreLinks {row-gap:0}
+  #reader #exRuler .side {white-space:nowrap}
+}
+
+</style>
+<div id="reader" tabindex="0">
+<nav class="bar" aria-label="Research article">
+<div class="navinner">
+<a class="project" href="#top" data-k="go:top">Near-Miss<span>Brown University</span></a>
+<a class="extra" href="#abstract" data-k="go:abstract">Abstract</a>
+<a href="#method" data-k="go:method">Method</a>
+<a href="#results" data-k="go:results">Results</a>
+<a class="more" href="#people" data-k="go:people">Human study</a>
+<a class="more" href="#distance" data-k="go:distance">Analysis</a>
+<a class="more" href="#limits" data-k="go:limits">Discussion</a>
+<button id="motion" aria-pressed="true" title="Toggle automatic camera visits while scrolling">3D on</button><button data-k="home">Lab ↗</button>
+</div>
+</nav><div id="sheet">
+<header class="hero" id="top">
+<div class="venue">ICLR 2027</div>
+<h1>Vision-Language Reward Models Confuse <span>Near-Misses</span> with Successes in Robot Manipulation</h1>
+<div class="authors"><span>Kevin Yang<sup>1,2</sup>,</span> <span>Kanpat Vesessook<sup>1</sup>,</span> <span>Aaron Zhang<sup>1</sup></span></div>
+<div class="affil"><span><sup>1</sup> Brown University</span><span><sup>2</sup> AI2 Robotics</span></div>
+<div class="resources">
+<a href="https://github.com/Keviny2007/nearmiss/blob/main/paper/main.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h8l4 4v12H4zM12 2v5h4M7 10h6M7 13h5"/></svg>Paper (PDF)</a>
+<a data-k="go:demo" href="#demo">Explore trials</a>
+<button type="button" class="stationLink" data-quiz>Which one failed?</button>
+<a data-k="go:trials" href="#trials"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="3.5" width="18" height="13" rx="2"/><path d="M8 7l5 3-5 3z"/></svg>Videos</a>
+<button data-k="inspect"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17h10M5 17v-3h4v3M6 14L3 7l2-2 4 8M6 5l7-2 1 2-6 3M15 5v4l-2 2 1 2m1-4 3 2-1 2"/><circle cx="4" cy="6" r="2"/><circle cx="14" cy="4" r="2"/></svg>Robot bench</button>
+<div class="moreLinks"><a href="https://github.com/Keviny2007/nearmiss" target="_blank" rel="noopener">Code</a><a href="https://github.com/Keviny2007/nearmiss/tree/main/results" target="_blank" rel="noopener">Data</a><a href="#BibTeX" data-k="go:BibTeX">BibTeX</a><a class="plainLink" href="research/index.html">Read without 3D</a></div>
+</div>
+</header>
+<main>
+<section id="abstract">
+<h2>Abstract</h2>
+<figure class="clips" id="trials">
+<div class="duo">
+<div class="clip"><video id="clipA" aria-label="Bowl placement, trial A" playsinline muted preload="auto" poster="media/2312d2bf6959.jpg" src="media/2312d2bf6959.mp4"></video><b>Trial A</b></div>
+<div class="clip"><video id="clipB" aria-label="Bowl placement, trial B" playsinline muted preload="auto" poster="media/2e94e296d28a.jpg" src="media/2e94e296d28a.mp4"></video><b>Trial B</b></div>
+</div>
+<div class="ctl" role="group" aria-label="Clip controls">
+<button class="b" id="pp" data-k="play">Play</button>
+<button class="b" data-k="replay">Replay</button>
+<input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the clips">
+<span id="tm">0.0 / 6.8 s</span>
+<button class="b" data-k="speed" aria-label="Change playback speed" title="Change playback speed">1×</button>
+<select id="source" aria-label="Choose trials for playback"><option value="2">Both</option><option value="0">A only</option><option value="1">B only</option></select>
+</div>
+<figcaption>Two attempts to place a bowl on a plate. Both bowls touch the plate, but only one satisfies the simulator’s 3 cm centering rule.</figcaption>
+<div class="guess">Which one passed?<button data-k="guess:0">Trial A</button><button data-k="guess:1">Trial B</button></div>
+<div class="cap" id="gr" hidden aria-live="polite"><span id="gt"></span> <button class="lk" id="gb" data-k="bench:0">Compare at the bench</button> · <a href="#bowls" data-k="go:bowls">Explore the cutoff</a></div>
+</figure>
+<p>Trials A and B beside this text are recordings of a simulated robot placing a black bowl on a plate. The simulator passed one and failed the other. Guess which one passed before you read on.</p>
+<p>That guess is a job we now hand to vision-language models. They look at a few frames of a robot’s attempt and score it, and the score decides which attempts are kept. We built failures just past each task’s own limit and failures far beyond it, then tested thirteen judges on four LIBERO suites. Every judge that could spot the gross failures did worse on the near-misses. On two of three suites, people shown the same frames ranked successes above near-misses almost perfectly. When a judge picks the best of three attempts, near-misses erase 30 to 61% of its edge over a random pick on average, depending on the suite.</p>
 </section>
-
-
-<section class="nm" id="demo"><div class="wrap stack-lg">
-  <div class="nm-panel stack" id="explorer">
-    <div class="chips" id="epChips" role="group" aria-label="Episode"></div>
+<section id="why">
+<h2>Why a robot needs a judge</h2>
+<p>A robot policy that already works most of the time is hard to improve by watching it. Nobody can sit through thousands of attempts to pick the ones worth training on. So the choice goes to a judge.</p>
+<p>A vision-language reward model is that judge. It sees a handful of frames from one attempt (eight in our tests) and the instruction, such as put the black bowl on the plate. It returns a score. High-scoring attempts are kept as training data, or the top-scoring candidate is the one the robot goes with.</p>
+<p>“On the plate” sounds simple until you read the simulator’s rule. In LIBERO, the benchmark we use, the bowl counts only when it touches the plate, sits above it, and has its center within 3 cm of the plate’s center. A bowl a few millimeters past that line still looks like a bowl on a plate. A judge that accepts it could be missing a real failure, or the rule could be stricter than the instruction.</p>
+<p>Most evaluations can’t tell, because their failures are obvious ones like a dropped object. A competent policy mostly fails by small margins. Concurrent benchmarks do study subtle failures, defined by the time between frames, by the data’s source, or by labels added afterward. None of those says how close a failure is to success. We wanted that distance known for every failure.</p>
+<details><summary>How this differs from other work on subtle failures</summary><p>Learned rewards have a long history, from success classifiers trained on goal images to today’s progress models trained on robot rollouts. RoboReward already trains on generated near-misses, and TOPReward reads a pretrained model’s probability of answering yes. We test both as released. These models are evaluated on failures of all sizes mixed together, which can’t show whether a judge separates a near-miss from a success.</p>
+<p>Concurrent work shares our premise. Sudhakar et al. find off-the-shelf models near chance on visually similar successes and failures, and they define similar by time, comparing frames 1 to 5 s apart with frames 7 s or more apart. FailBench gathers 2,197 attempts from 14 sources, and its best detector reaches 0.77 balanced accuracy. Each decides in advance what counts as small. Bisection measures it with the task’s own success check and also yields pushed rollouts that still succeed. Table 25 compares six design properties, and ours is the only row with all six.</p>
+<p>Language-model research met the same pattern earlier. Reward models above 90% accuracy fall to chance on minimally different pairs, and aggregate accuracy predicts best-of-N outcomes weakly. A simulator adds what language lacks, a physical boundary to check the judge against.</p><p class="cite"><a href="near-miss-paper.pdf#page=3" target="_blank" rel="noopener">Section 2 and Table 25 (Appendix G) ↗</a></p></details>
+</section>
+<div class="visit" data-visit="0" data-steps="4"><span>Scroll</span> to lift the camera from a side view to straight overhead <button type="button">Skip visit</button></div>
+<section id="method">
+<h2>Finding where success ends</h2>
+<p>A simulator decides when a task is done with a fixed rule on object positions and contacts, so we let it draw the line. We replay a successful demonstration while nudging the robot’s arm sideways, harder toward the end, so the object lands a little off target. A binary search finds the smallest push that makes the success check fail. We call it the boundary, b, and every demonstration gets its own.</p>
+<p>Then we replay the demonstration at nine fixed multiples of b, from 0.25b to 4b, and the simulator labels every result. Failures at 1.35b or less are near-misses. Failures at 2.5b or more are gross failures. Pushes under the boundary usually give a rollout where the object moved and the task still succeeded, and we keep those as controls.</p>
+<p>Multiples put a bowl on a plate and a can in a basket on one scale. A basket is the larger target, so near-misses sit a median 3.7 cm off target on LIBERO-Spatial and 10.9 cm on LIBERO-Object. A multiple says how far past its own limit a failure is. It doesn’t make two failures equally easy to see.</p>
+<p>The stills below follow one episode. Untouched, the butter rests 1.8 cm from the basket’s center. At 0.75b it’s 2.7 cm off and still passes. At 1.15b it’s 6.5 cm off and fails, and at 4b it’s 21.0 cm away. The chart after them repeats the sweep on three LIBERO-Spatial tasks.</p>
+<p>Displacement isn’t the only way to nearly succeed. Goals on LIBERO-Long have two parts, such as putting a mug in the microwave and closing it. There we also stop the replay once the first part is done, so nothing is out of place and the task has still failed.</p>
+<figure class="wide">
+<div class="f1">
+<div class="k ok"><img src="fig-000.png" alt="Final frame with the butter resting inside the basket"><b>Success</b><span>1.8 cm off center, no push</span></div>
+<div class="k ok"><img src="fig-001.png" alt="Final frame with the butter shifted but still inside the basket"><b>Still succeeds</b><span>2.7 cm off, push of 0.75<i>b</i></span></div>
+<div class="k nr"><img src="fig-002.png" alt="Final frame with the butter caught on the rim of the basket"><b>Near miss</b><span>6.5 cm off, push of 1.15<i>b</i></span></div>
+<div class="k bad"><img src="fig-003.png" alt="Final frame with the butter far outside the basket"><b>Gross failure</b><span>21.0 cm off, push of 4<i>b</i></span></div>
+</div>
+<figcaption>Figure 1 of the paper. The robot tries to put butter in a basket. We vary the push as a multiple of the failure boundary for this demonstration. Distances run from the butter to the center of the basket.</figcaption>
+</figure>
+<figure class="wide"><img class="lt" src="fig-boundary.png" alt="Three panels plotting target offset against push multiple for three LIBERO-Spatial tasks, with successes below the boundary and failures above it"><figcaption>Figure 2 of the paper. Boundary bisection on three LIBERO-Spatial tasks. Each gray line joins one demonstration's rollouts, and offsets are on a log scale.</figcaption></figure>
+<details><summary>Bisection settings and two label corrections</summary><p>The push is a fixed offset along +x added to the arm’s normalized position commands. It ramps linearly from zero at mid-episode to full size at the end. The search covers pushes from 0.05 to 1.2 in those units, drops an instance if the largest push doesn’t fail, and stops after six steps, a width of 0.018. Replays then run at 0.25, 0.5, 0.75, 1.0, 1.15, 1.35, 1.7, 2.5 and 4.0 times the boundary, and each is labeled by rerunning the check.</p>
+<p>Two things changed after review. Replays turned out to be inexact. On Spatial and Goal each reset re-samples fixture positions by up to 2.6 cm, and an exclusion of non-deterministic replays that we had fixed in advance was not applied at submission. We report that as a deviation. The submission also counted a rollout as a success if the check held at any step, so an object pushed through the goal and left elsewhere still passed. Corrected labels read the check on the last step and again after 25 idle steps, and keep rollouts where both agree. When a replay doesn’t reproduce a rollout, we use the stored final distance on Spatial and Object where possible. We leave 16, 87 and 65 rollouts unlabeled on Spatial, Object and Goal. The correction moved 53, 3 and 17 rollouts from success to failure on Spatial, Object and Goal. The best-of-three loss went from 24% to 46% on Spatial, from 62% to 61% on Object and from 26% to 30% on Goal. LIBERO-Long keeps the submitted labels.</p><p class="cite"><a href="near-miss-paper.pdf#page=39" target="_blank" rel="noopener">Section 3, Appendix H (Table 27) ↗</a></p></details>
+<details><summary>Does a multiple of b mean what we say it means?</summary><p>We swept 111 instances densely around their boundaries, with a median of 108 push sizes each. With each instance’s scene held fixed, all 854 repeat replays agreed. Success never returned after the first failure for 79% of instances on Spatial, 89% on Object and 64% on Goal, which makes Goal the weak suite. Corrected labels put Spatial’s first failure at a median 0.91 times the pool boundary, because the pools were bisected under the older any-step reading. Even so, 77% of rendered Spatial near failures and 97% of Object ones stay in the near band, against 51% on Goal.</p>
+<p>Within a task, the multiple tracks the object’s distance from its goal, with rank correlations of 0.889, 0.864 and 0.923. It doesn’t equalize visibility. At 1.0 times the boundary, the median largest object shift ranges from 5.2 to 43.6 pixels across 27 tasks.</p>
+<p>We also re-bisected with pushes along +y and -x and with ramps starting at 25% and 75% of the episode. Every functional judge keeps a positive gap in 9 of those 12 cells. The clearest exception is the late ramp on Goal, where the gap all but vanishes on only 8 instances. Across variants, near-misses erase 23 to 89% of the best-of-three edge, against 30 to 73% at baseline on the same instances.</p><p class="cite"><a href="near-miss-paper.pdf#page=42" target="_blank" rel="noopener">Appendix J (Tables 30 and 31) ↗</a></p></details>
+</section>
+<div class="visit" data-visit="1" data-steps="4"><span>Scroll</span> to compare the four pushes at the basket <button type="button">Skip visit</button></div>
+<section id="demo">
+<h2>Explore the recorded trials</h2>
+<p>The explorer holds five recorded episodes, one from each of five tasks. Each episode has four stops along its own push scale, from the untouched run to a gross failure. At every stop you can play the video and read the measured outcome next to the push, written as a multiple of that episode&#x27;s boundary b.</p>
+<div id="explorer"><div class="chips" id="epChips" role="group" aria-label="Episode"></div>
     <div class="explorer">
       <div>
-        <div class="screen"><video id="exVideo" muted playsinline preload="metadata"></video><span class="badge" id="exBadge"></span></div>
+        <div class="screen"><video id="exVideo" muted playsinline preload="none" controls aria-label="Selected LIBERO recording"></video><span class="badge" id="exBadge" aria-live="polite"></span></div>
         <div class="ruler" id="exRuler" role="group" aria-label="How far the object was pushed">
           <span class="bl">boundary b</span>
           <span class="side" style="left:8px">task still succeeds</span><span class="side" style="right:8px">task fails</span>
@@ -235,333 +494,128 @@ section.nm h3{margin:0}
         <p class="note" id="exNote"></p>
       </div>
     </div>
-  </div>
-  <p class="cap">Pick a point along the ruler to watch the same demonstration pushed further from its goal, with each judge's verdict.</p>
-</div></section>
-
-<section class="section hero is-light" id="summary">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-          <p>Vision–language models (VLMs) are increasingly used as reward models for robot manipulation, where they filter and rerank a policy's rollouts. They are typically evaluated on how well they separate successful rollouts from failed ones. Most failures in these evaluations are obvious, such as a dropped object, yet reward models are now often applied to policies that are already competent, where nearly every rollout ends close to success. To measure this setting, we find for each task in simulation how far the object can be moved before the task no longer counts as complete, and we create failures just past that limit (near-misses) and far beyond it (gross failures). We test thirteen judges on four LIBERO suites. Every functional judge is worse at telling successes from near-misses than from gross failures. This also holds for failures that a robot policy (OpenVLA) makes on its own, not only for the failures we create. In a blinded study, people shown the judges' own frames see the near-misses that judges miss on two of the three suites. On the third, near-misses are close to the limit of what the images show. When a judge picks the best of three rollouts, near-misses erase on average 30–61% of its advantage over picking at random, depending on the suite. We also create rollouts in which the object is moved but the task still succeeds. Judges score these lower than untouched successes, so their scores fall with displacement. Across the judges we test, near-miss accuracy varies more from task to task than from judge to judge, so a benchmark's score depends heavily on which tasks it includes. Fine-tuning on our near-misses helps on new tasks from the suites it was trained on but does not transfer reliably to an unseen suite. We recommend that reward-model benchmarks report near-miss accuracy separately and show how it varies with task difficulty.</p>
-        </div>
-        <div class="abstract-stats">
-  <div class="stats">
-    <div class="stat"><b>13</b><span>judges tested</span></div>
-    <div class="stat"><b>6,637</b><span>simulator-labeled rollouts</span></div>
-    <div class="stat"><b class="m">30–61%</b><span>of best-of-3 advantage erased</span></div>
-    <div class="stat"><b>0.99 <span>vs</span> 0.64</b><span>people vs judges, near-miss AUROC</span></div>
-  </div>
-
-        </div>
-      </div>
-    </div>
-  </div>
+</div>
+<p class="evalLinks">Each stop also shows how it was judged. The simulator&#x27;s check is the label. Two human raters scored the clip from 1 to 4, and we show a human pass when their mean is above 2.5. GPT-5.5, Claude Opus 5.5 and Gemini 4 Argon each gave a yes or a no. Qwen3-VL-8B appears as its probability of answering yes. These are five single episodes picked for illustration, so use them to see what a near-miss looks like and take rates from the paper&#x27;s tables.</p>
 </section>
-
-<section class="nm" id="method"><div class="wrap stack-lg">
-  <h2 class="title is-3 has-text-centered">Methodology</h2>
-  <div class="nm-panel stack">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div class="legend"><span><i class="lb"></i>success check passes</span><span><i class="la"></i>success check fails</span></div><button class="btn ghost" id="bisReplay" type="button">Replay search</button></div>
-    <div class="scroll"><svg id="bis" class="bis" viewBox="0 0 640 262" style="min-width:520px;width:100%;max-width:760px;margin:0 auto;display:block" role="img" aria-label="Binary search over push size converging on the boundary"></svg></div>
-    <div class="scroll"><svg id="ladder" viewBox="0 0 640 112" style="min-width:520px;width:100%;max-width:760px;margin:0 auto;display:block" role="img" aria-label="Rollouts placed at fixed multiples of the boundary"></svg></div>
-  </div>
-  <p class="cap"><b>Figure 1. Boundary bisection.</b> Six probes find the boundary b for one demonstration (top). Rollouts are then placed at fixed multiples of b (bottom).</p>
-  <ol class="steps three">
-    <li><div><h3>Bisect</h3><p>Binary-search the smallest push <b>b</b> that makes the simulator's success check fail.</p></div></li>
-    <li><div><h3>Push by multiples of b</h3><p>Replay each demonstration at 0.25b to 4b.</p></div></li>
-    <li><div><h3>Relabel</h3><p>The simulator labels every rollout: near-miss (up to 1.35b), gross failure (from 2.5b), or moved but still successful.</p></div></li>
-  </ol>
-  <figure class="plain"><img src="fig/construction.png" alt="Scatter of target offset against push multiple for three LIBERO-Spatial tasks" loading="lazy"></figure>
-  <p class="cap"><b>Figure 2.</b> Every rollout on three LIBERO-Spatial tasks. Failures begin at the boundary.</p>
-</div></section>
-
-<section class="nm alt" id="results"><div class="wrap stack-lg">
-  <h2 class="title is-3 has-text-centered">Experimental Results</h2>
-
-  <div class="stack" id="gap">
-    <h3>1. Every working judge is worse on near-misses</h3>
-    <div class="nm-panel stack">
-      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-        <div class="chips" id="gapTabs" role="group" aria-label="Suite"></div>
-        <div class="legend"><span><i class="la"></i>near-miss</span><span><i class="lb"></i>gross failure</span><span><i class="lg"></i>fails the screen</span></div>
-      </div>
-      <div class="scroll"><svg id="gapChart" style="min-width:640px;width:100%"></svg></div>
-    </div>
-  </div>
-
-  <div class="stack">
-    <h3>2. People see what the judges miss</h3>
-    <div class="split" style="align-items:center">
-      <p>Four raters, same eight frames. They beat every judge on Object and Goal. On Spatial, most near-misses are too close to call.</p>
-      <div class="nm-panel stack">
-        <div class="legend"><span><i class="la"></i>judges</span><span><i class="lb"></i>people</span></div>
-        <div class="scroll"><svg id="humanChart" style="min-width:420px;width:100%"></svg></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="stack" id="cost">
-    <h3>3. Near-misses erase much of a judge's best-of-3 advantage</h3>
-    <p>One success, two failures, judge picks its top score. Random is 1 in 3.</p>
-    <div class="split">
-      <div class="nm-panel stack">
-        <h3>Advantage kept, by suite</h3>
-        <div class="stack" id="keptBars" style="gap:10px"></div>
-        <div class="legend"><span><i class="lb" style="border-radius:2px"></i>kept</span><span><i style="border-radius:2px;background:repeating-linear-gradient(135deg,var(--miss) 0 3px,var(--miss-soft) 3px 7px)"></i>erased</span></div>
-      </div>
-      <div class="nm-panel stack">
-        <h3>LIBERO-Object, judge by judge</h3>
-        <div class="legend"><span><i class="la"></i>near-miss pool</span><span><i class="lb"></i>gross-failure pool</span></div>
-        <div class="scroll"><svg id="bonChart" style="min-width:480px;width:100%"></svg></div>
-      </div>
-    </div>
-  </div>
-</div></section>
-
-<section class="nm" id="spot"><div class="wrap stack-lg">
-  <h2 class="title is-3 has-text-centered">Which one failed?</h2>
-  <div class="nm-panel stack">
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h3 id="qTask"></h3><span class="mono" id="qScore"></span></div>
-    <div class="quiz" id="qPair"></div>
-    <p id="qReveal" style="min-height:1.7em"></p>
-    <div><button class="btn" id="qNext" type="button" hidden>Next pair</button></div>
-  </div>
-</div></section>
-
-<section class="nm alt" id="why"><div class="wrap stack-lg">
-  <h2 class="title is-3 has-text-centered">Analysis</h2>
-
-  <div class="stack">
-    <h3>1. Scores fall with displacement</h3>
-    <p>Judges mark down rollouts that moved but still succeeded, in 19 of 23 judge–suite pairs.</p>
-    <figure class="plate"><img src="fig/resolution_curves_main.png" alt="AUROC against boundary multiple for each judge on LIBERO-Spatial, LIBERO-Long and after fine-tuning" loading="lazy"></figure>
-    <p class="cap"><b>Figure 3.</b> AUROC by failure distance, in boundary multiples.</p>
-  </div>
-
-  <div class="stack">
-    <h3>2. The task matters more than the judge</h3>
-    <p>Task explains 43% of the variance in near-miss AUROC. Judge explains 4%.</p>
-    <div class="varbar" role="img" aria-label="Variance in near-miss AUROC: task 43 percent, judge 4 percent, remainder 53 percent"><div class="t" style="width:43%">task 43%</div><div class="j" style="width:4%" title="judge 4%"></div><div class="r" style="width:53%">other</div></div>
-    <figure class="plate"><img src="fig/task_variance.png" alt="Near-miss AUROC per task and judge, ordered by task mean" loading="lazy"></figure>
-    <p class="cap"><b>Figure 4.</b> Near-miss AUROC per judge on 14 tasks.</p>
-  </div>
-
-  <div class="stack">
-    <h3>3. Fine-tuning helps at home and does not travel</h3>
-    <div class="stats">
-      <div class="stat"><b>0.56 → 0.74</b><span>near-miss AUROC, held-out tasks</span></div>
-      <div class="stat"><b>4.0× → 1.35×</b><span>resolution after tuning</span></div>
-      <div class="stat"><b class="m">+0.11, +0.08, −0.05</b><span>change on unseen suites</span></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="nm" id="recs"><div class="wrap stack-lg">
-  <h2 class="title is-3 has-text-centered">Recommendations for Benchmark Builders</h2>
-  <ol class="steps" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px 28px">
-    <li><h3>Report near-miss accuracy separately</h3></li>
-    <li><h3>Report accuracy by measured task difficulty</h3></li>
-    <li><h3>Screen judges on gross failures first</h3></li>
-    <li><h3>Include a frozen-encoder baseline</h3></li>
-  </ol>
-</div></section>
-
-<section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
-    <div class="bibtex-header">
-      <h2 class="title">BibTeX</h2>
-      <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard"><i class="fas fa-copy"></i><span class="copy-text">Copy</span></button>
-    </div>
-    <pre id="bibtex-code"><code>@inproceedings{yang2027nearmiss,
+<section id="results">
+<h2>Every working judge slips near the boundary</h2>
+<p>Thirteen judges score a pool of 6,637 simulator-labeled rollouts, though not every judge runs on every suite. Three are published reward models (RoboReward-8B as released and with our prompt, and TOPReward). Two are general open models, Qwen3-VL-8B and Qwen2.5-VL-7B. Six are GPT-5.5, Claude Opus 5.5 and Gemini 4 Argon under a yes-or-no prompt and a graded one. Two are frozen image encoders, DINOv2 and SigLIP, which only measure how close the final frame is to an image of a different successful run.</p>
+<p>Our yardstick is AUROC, the probability that a judge scores a success above a failure. A coin flip gives 0.5 and a perfect ranking gives 1. It measures ranking only, so a judge never has to commit to a pass line. A judge counts as functional on a suite when its AUROC against gross failures is at least 0.55.</p>
+<p>On every suite, every functional judge ranks near-misses worse than gross failures. In our original task set the drop runs from 0.02 to 0.39. It’s largest on LIBERO-Object, where the median judge loses 0.24 and Qwen2.5-VL-7B falls from 0.865 to 0.477, below a coin flip. With all tasks and corrected labels, the median gap is 0.17, 0.19 and 0.06 on Spatial, Object and Goal, and the API models show it in all 18 combinations of model, prompt and suite.</p>
+<p>To price that gap, give a judge N attempts and keep its favorite. We use N of three, with one verified success and two verified failures, so a blind pick is right 1/3 of the time. On LIBERO-Object, Qwen2.5-VL-7B picks the success 84.4% of the time when both failures are gross and 33.6% when both are near-misses, which leaves 1% of its edge over a blind pick. Averaged over the functional local judges, near-misses erase 46% of the edge on Spatial, 61% on Object and 30% on Goal. The chart below shows each suite.</p>
+<figure class="wide ch" aria-label="Model rankings and selection advantage by task group">
+<div class="tabs" role="group" aria-label="Choose a suite"><button class="b" data-k="suite:0">Spatial</button><button class="b" data-k="suite:1">Object</button><button class="b" data-k="suite:2">Goal</button><span class="lg"><b></b>near-miss<b class="g"></b>gross failure</span></div>
+<div class="r ax"><span>Judge</span><div class="t"><small style="left:16.67%">0.50</small><small style="left:58.33%">0.75</small><small style="right:0">1.0</small></div><em>near → gross</em><small>edge lost</small></div>
+<div id="rows"></div>
+<p id="note" aria-live="polite"></p>
+<figcaption>Near-miss and gross-failure AUROC, all tasks and corrected labels. Rows selected from Table 28, with RoboReward on our prompt and the API models on the graded prompt. People are the two-rater average on near-misses in the judges' view, Table 29. A dagger marks a judge that fails the gross-failure screen on that suite.</figcaption>
+</figure>
+<details><summary>Reading a score out of a model, and how that went wrong</summary><p>For open-weight models we force an answer and read the probability on the allowed answer tokens. If those tokens carry less than 20% of the probability on the first clip, the model isn’t answering in the expected format and we stop the run. Two early versions of our pipeline drew plausible curves with under 1% of the probability on the answer tokens. Two models answered a yes-or-no question with digits, which would have given a confident score read from about 11% of the probability. For the API models, we parse their text answers.</p>
+<p>Appendix D lists 11 failures of our own measurement and how each was caught. In one, a failure could be compared with a goal image from its own instance. Fixing that lowered the encoders’ near-miss AUROC by 0.03 to 0.04. In another, the Meta-World renderer flipped frames upside down.</p>
+<p>Appendix K gives every prompt word for word and the seeds for every experiment. Repeat API calls on the yes-or-no prompt agreed on 88 of 100 rollouts for Claude, 36 of 39 for GPT-5.5 and 49 of 50 for Gemini. Every number is generated by scripts from committed data, and each estimator must recover a planted effect, including none. Language-model assistants helped draft analysis code and edit the paper’s prose.</p><p class="cite"><a href="near-miss-paper.pdf#page=27" target="_blank" rel="noopener">Section 3, Appendix D (Tables 13 and 14), Appendix K (Table 37), Reproducibility and AI Use statements ↗</a></p></details>
+<details><summary>A ladder of 33 judge variants</summary><p>We built 33 judge configurations on LIBERO-Spatial by varying model size, prompt, frame count and order, resolution, goal images and crops around the goal. The aim was to test whether near-miss accuracy predicts selection beyond what gross accuracy already predicts. That test needs judges whose two accuracies vary independently, and ours didn’t. Near and gross AUROC correlate at ρ = 0.819 across the ladder, above the 0.8 cutoff we had fixed in advance, so the planned test can’t be run. None of the variants is better at near-misses than its gross accuracy predicts, though such a judge might exist outside this construction.</p>
+<p>One prediction failed along the way. We expected a tight crop around the goal to help near-misses more than gross failures. A DINOv2 crop of half the frame raised both bands, to 0.719 and 0.944, and tighter crops lowered both. Giving Qwen2.5-VL-7B the goal image made it worse on near-misses (0.620 against 0.753 with the yes-or-no prompt), so the image alone doesn’t explain the encoders’ edge.</p>
+<p>More frames don’t rescue the long tasks. Going from 8 to 16 frames changes AUROC by between -0.051 and +0.097 on the six-task pilot pools and leaves every VLM judge near chance. Sixteen frames is all we stored, so a larger budget remains untested.</p><p class="cite"><a href="near-miss-paper.pdf#page=15" target="_blank" rel="noopener">Appendix A (Tables 3 to 5), Appendix C (Table 12) ↗</a></p></details>
+<details><summary>Estimators, the screen and checks added in revision</summary><p>Best-of-three accuracy is computed exactly over every pair of distractors, with ties split so a constant judge scores 1/3. Intervals resample whole instances, using the same resample for both bands. A simulated judge with equal skill in both bands shows no significant loss, though its point estimate still dips by 0.103 at 40 instances, so we don’t trust point estimates alone.</p>
+<p>The gap survives the screen and the estimator. Of 60 configuration and suite cells, 57 have a positive gap, and the three exceptions all fail the screen. Two pooled AUROC estimators agree within 0.03, and every functional judge keeps a positive gap under those and under a paired ranking estimator. Which judge is best on Goal and on Long with geometric failures does change with the estimator, so we don’t rank judges there. The task’s dominance is more fragile. Task variance is 7.1 times judge variance on the original grid and 2.0 times once two rubric-prompted judges join.</p>
+<p>Other views don’t close the gap. At 512 pixels the mean gap is 0.22, 0.21 and 0.12, against 0.19, 0.18 and 0.09 at 256. The wrist camera narrows it clearly only on Object. For the three API models, near-misses erase 36 to 93% of the best-of-three edge.</p><p class="cite"><a href="near-miss-paper.pdf#page=43" target="_blank" rel="noopener">Appendix G, Appendix B (sensitivity), Appendix H (Table 28, camera views), Appendix J (Tables 34 and 35) ↗</a></p></details>
+</section>
+<div class="visit" data-visit="2" data-steps="4"><span>Scroll</span> to swap the two failures <button type="button">Skip visit</button></div>
+<section id="people">
+<h2>What people see in the same eight frames</h2>
+<div class="try"><button class="stationLink" data-quiz>Which one failed? →</button> Want to try the judge&#x27;s job? Each of five rounds shows one success and one near-miss from the same task. Pick the failure. Your score is only for fun. Five pairs chosen by us can&#x27;t stand in for the human study, which used 71 instances, four raters and a fixed protocol.</div>
+<p>A near-miss might fool a judge because the frames don’t show it. To check, four raters who aren’t authors labeled 71 instances without seeing the simulator’s verdict. They got the judges’ own eight frames at 256 pixels and answered the judges’ yes-or-no question on a four-point scale. Two people rated each clip.</p>
+<p>On LIBERO-Object and LIBERO-Goal, people ranked near-misses below successes almost perfectly (AUROC 0.99 and 0.98). The functional local judges reached 0.64 and 0.66 on the same clips, and people beat every judge. Ranking and calling are different acts, so we also counted calls. Both raters called 96% of the Object near-misses failures and 71% of the Goal ones. On these suites the failure is visible in the frames and the judges miss it.</p>
+<p>LIBERO-Spatial behaves differently, and the next section returns to the two bowls to show how.</p>
+<details><summary>Who rated what, and how far the human result reaches</summary><p>The study was designed after the reviews, and its protocol was fixed before the first label. It covers 71 instances (25 Spatial, 25 Object, 21 Goal), each with four clips. Those are an untouched success, a success pushed to about 0.75 times the boundary, a near failure and a gross failure. Four unpaid volunteers rated in two groups of two. Each saw half the instances as the judges do, then the other half as a 512-pixel video with the tolerance stated. That best view always came second, so practice may contribute to it.</p>
+<p>Better viewing helps on Spatial without settling it. Raters called 75% of Spatial failures at 1.15 times the boundary successes in the judges’ view and 38% in the best view, where both raters still accepted 7 of 25 near-misses. The two-rater Spatial score beats the best single judge, TOPReward, by 0.15, while single raters score 0.67 to 0.83 against that judge’s 0.69.</p>
+<p>Intervals resample instances and treat the four raters as fixed, so they understate uncertainty. People’s own gap between near and gross failures equals the judges’ on Spatial and is 0.20 smaller on Object, so the gap belongs to the judges on Object and possibly on Goal. The page stored no personal information, and with minimal risk we sought no ethics-board review.</p><p class="cite"><a href="near-miss-paper.pdf#page=40" target="_blank" rel="noopener">Appendix I (Table 29), Ethics Statement ↗</a></p></details>
+</section>
+<section id="bowls">
+<h3>Back to the two bowls</h3>
+<p>Trial A left the bowl’s center 2.9 cm from the plate’s center. Trial B left it 3.7 cm away. The simulator’s line is 3 cm, so A passed and B failed, with less than a centimeter between them.</p>
+<p>If both looked fine to you, our raters often felt the same about this suite. Across the 25 LIBERO-Spatial instances in the study, both raters called only 16% of near-misses failures, and they accepted 17 of 25 as successes. People did rank Spatial near-misses below successes (AUROC 0.85, against 0.66 for the judges), so they saw a difference without counting it as failure. These numbers describe the whole Spatial sample. They aren’t ratings of clips A and B.</p>
+<p>So here the simulator’s rule is stricter than what people take the instruction to mean, and most Spatial near-misses are threshold cases more than visible failures.</p>
+<p>The slider below keeps A and B where they landed and moves only the cutoff. Set it to 3.7 cm or higher and B passes. Set it below 2.9 cm and both fail. That’s a what-if about the rule. Our experiments go the other way, leaving each task’s rule alone and recording new pushes.</p>
+<p><button id="exploreTrial" class="lk">Compare the recorded bowl trials</button></p>
+<figure class="wide bw">
+<svg viewBox="0 0 260 220" role="img" aria-label="Top view of the plate center, the cutoff circle, and the centers of bowls A and B"><circle id="ring" cx="130" cy="110" r="60" fill="#00867212" stroke="#008672" stroke-dasharray="4 4"/><path d="M124 110h12M130 104v12M10 206h20" stroke="#687078"/><circle id="dA" cx="77.4" cy="134.5" r="6"/><circle id="dB" cx="197" cy="78.7" r="6"/><g font-family="system-ui,sans-serif" font-size="12" fill="#000000"><text x="56" y="158">A 2.9 cm</text><text x="182" y="66">B 3.7 cm</text><text x="138" y="127" fill="#687078">plate center</text><text x="34" y="210" fill="#687078">1 cm</text></g></svg>
+<div>
+<label>Move the center-to-center cutoff<input id="tol" type="range" min="2" max="5" step="0.1" value="3"></label>
+<p id="bo" aria-live="polite"></p>
+<button class="b" data-k="bench:0">View trial A at the bench</button> <button class="b" data-k="bench:1">View trial B</button>
+<figcaption>Schematic top view. Distances are measured from the plate center. Directions are illustrative. The bench uses the original 3 cm rule.</figcaption>
+</div>
+</figure>
+</section>
+<section id="distance">
+<h2>Do the scores follow the goal or the motion?</h2>
+<p>Why do judges lose track near the boundary? A judge might check the right condition and miss small violations. Or its score might follow something that travels with success, like how little the object moved. Failures can’t separate these readings, because every failure also looks more disturbed. Pushed successes can.</p>
+<p>On LIBERO-Spatial, 157 pushed rollouts leave the object a median 1.98 cm from its goal and still pass. A judge that checked only completion would score them like untouched successes. In the original analysis, across the five open vision-language model (VLM) judges, the score drops in 19 of 23 judge and suite pairs, significantly in 9, and never rises significantly.</p>
+<p>So scores fall with displacement. That doesn’t show judges ignore completion, because a judge unsure where the threshold lies should also lower its score as the object nears it. Three results hold us back from a stronger claim. With corrected labels, the penalty is significant for the open judges in 8 of 13 judge–suite pairs. The API models significantly mark down pushed successes in only 1 of 18 cells and still have the near-miss gap. People tell pushed from untouched successes no better than the judges do. And no judge’s scores line up across tasks when plotted in centimeters.</p>
+<p>We also looked for knowledge of the threshold. A judge that knew the 3 cm line should step its score down there, and one of 10 functional judges shows a significant step on Spatial. Stating the tolerance in the prompt moves near-miss AUROC by between -0.11 and +0.04. Part of the gap is plain visibility. Matching near and gross failures on how far the object moves in the image cuts the mean gap from 0.19, 0.20 and 0.11 to 0.08, 0.14 and 0.03.</p>
+<details><summary>More tests of what the scores respond to</summary><p>Among verified successes, all five open VLM judges pick placements 0.21 to 0.31 cm nearer the goal’s center than a random pick. Over a wider set of 35 judge and suite cells, the penalty on pushed successes is positive in 27 and significant in 12. In an early regression on Qwen2.5-VL-7B, visual change explained more of the score drop than the outcome did in three of four fits.</p>
+<p>Our first threshold test compared failures and successes that ended equally far from the goal. The overlap was thin (14 successes against 202 failures on Spatial) and most intervals covered zero. Under corrected labels it can’t be run, because ending within 3 cm decides the Spatial label in 98.6 to 100% of rollouts per task.</p>
+<p>Its replacement fits each judge’s score with a separate slope on each side of 3 cm. One of 10 functional judges shows a significant step (Qwen3-VL-8B, +0.024, without a correction for multiple tests), and steps above about 25 to 40% of a judge’s drop from success to gross failure are ruled out. On Object, 6 of 12 judges step at the boundary, but distance and completion change together there.</p>
+<p>An exploratory test asks whether per-task score curves line up better in centimeters or in boundary multiples. No judge clearly favors the centimeter scale. Three favor boundary multiples, and the rest are inconclusive. On visibility, a Spatial near failure sits a median 2.9 pixels from its pushed success, and one Qwen3-VL vision token spans 32.</p><p class="cite"><a href="near-miss-paper.pdf#page=8" target="_blank" rel="noopener">Section 6, Appendix E (Tables 15 to 20), Appendix F (Table 23), Appendix J (Tables 32 and 33) ↗</a></p></details>
+</section>
+<section id="policy">
+<h3>Failures a robot makes on its own</h3>
+<p>Everything so far used failures we built. A policy’s own mistakes might look different, so we ran OpenVLA-7B 360 times on LIBERO-Long. It succeeded 226 times, and we sorted 88 of its 134 failures into near and gross bands by how far through the task it got. Every functional judge still ranks OpenVLA’s near-misses worse than its gross failures. For six of seven judges, near-miss AUROC matches the figure on our built failures within statistical error. Qwen2.5-VL-7B finds OpenVLA’s near-misses easier by 0.21, so its results on our structural failures don’t carry over to a real policy.</p>
+<p>The long tasks also show where our construction is harsher than a policy. On our LIBERO-Long failures, where the robot finishes one part and then stops or is pushed off course, every VLM judge sits near chance in both bands, with gross AUROC at most 0.66. On OpenVLA’s gross failures the same judges reach 0.79 to 0.91. They notice a long task going badly wrong and miss a half-finished one. The frozen encoders reach up to 0.929 on our built rollouts.</p>
+<p>We also repeated the construction on five placement tasks in Meta-World, a second simulator with a different arm and its own success check. Both encoders lose 0.13 to 0.18 AUROC on near-misses there. The VLM judges barely work on those scenes even against gross failures, so that replication rests on the encoders.</p>
+<details><summary>Long tasks, stopped episodes and a second simulator</summary><p>Resolution is the smallest boundary multiple at which a judge’s AUROC reaches 0.75. On the single-stage suites the encoders get there at 1.0 to 1.7 times the boundary. The VLM judges range from 1.0, reached by Qwen3-VL-8B on Spatial, to 2.5 or never. On LIBERO-Long no VLM judge reaches 0.75 at any multiple, and both encoders do.</p>
+<p>One task shows the pattern. On the mug-and-microwave task under structural failures, the five VLM judges score 0.355 to 0.528 against near-misses and SigLIP distance scores 0.964. In best-of-three on ten Long tasks with geometric failures, SigLIP picks the success 68% of the time and the best VLM judge 58%. After correction for multiple comparisons, SigLIP is significantly ahead of Qwen3-VL-8B and Qwen2.5-VL-7B, and no VLM judge is significantly ahead of it.</p>
+<p>Long keeps the submission’s labels. On the 31 instances that can still be replayed, the geometric gap stays positive for 7 of 8 functional judges and the structural gap for only 3 of 6, so the structural result isn’t confirmed. Meta-World contributes 485 trajectories with 146 near-misses, and the VLM judges we ran there score only 0.51 to 0.57 against gross failures. In best-of-three pools of OpenVLA’s own rollouts, the judges’ edge over a blind pick falls from +0.249 with gross failures to +0.130 with near ones. That is a 48% loss, measured on six tasks.</p><p class="cite"><a href="near-miss-paper.pdf#page=25" target="_blank" rel="noopener">Sections 4 and 5, Appendix B (Tables 10 and 11), Appendix F (Table 21), Appendix G, Appendix J ↗</a></p></details>
+</section>
+<div class="visit" data-visit="4" data-steps="4"><span>Scroll</span> to orbit from the mug to the microwave door <button type="button">Skip visit</button></div>
+<section id="tasks">
+<h3>The task matters more than the judge</h3>
+<p>If judges respond to what’s visible, difficulty should belong to the task more than to the judge. Across 14 single-stage tasks, the task explains 41% of the variance in near-miss AUROC and the judge 6%. With all 27 eligible tasks and corrected labels the shares are 43% and 4%, and among the three API models alone they are 72% and 5%. One object shows it plainly. Judges can barely tell whether the cream cheese reached the basket (mean AUROC 0.456) and easily tell whether it reached the bowl (0.893).</p>
+<p>The pattern is weaker inside a suite. The ratio of task to judge variance is 0.9 on Spatial, 1.2 on Object and 4.3 on Goal, because judges’ strengths reverse between suites and cancel in the pooled figure. We also can’t predict which tasks are hard. None of seven simple measurements of a task predicts its difficulty after correcting for multiple tests. The closest, how much the image changes on a near-miss, reaches ρ = 0.446 over 14 tasks and is far from significant. For now difficulty has to be measured on each task, and a benchmark’s score depends heavily on which tasks went in.</p>
+<figure>
+<div class="vb"><i style="flex:43;background:var(--nr)">task 43%</i><i style="flex:4;background:var(--ok)"></i><i style="flex:53;background:#efece5;color:#4e3629">everything else</i></div>
+<div class="hb"><span>Cream cheese into the basket</span><i class="nr" style="--w:45.6%">0.456</i><span>Cream cheese into the bowl</span><i class="ok" style="--w:89.3%">0.893</i></div>
+<figcaption>Top, share of variance in near-miss AUROC over 27 single-stage tasks with corrected labels. The thin green slice is the judge at 4%. Bottom, mean near-miss AUROC across judges for one object and two destinations. Section 6.1 of the paper.</figcaption>
+</figure>
+</section>
+<section id="tuning">
+<h3>Can training on near-misses fix it?</h3>
+<p>Bisection also makes labeled training data, so we asked whether judges miss near-misses because they’ve never seen any. We fine-tuned Qwen2.5-VL-7B on built failures from some tasks of Spatial, Goal and Long. We tested it on the remaining tasks of those suites and on LIBERO-Object, which it never saw.</p>
+<p>On held-out tasks of the trained suites the gain is clear. Near-miss AUROC rises from 0.563 to 0.736 with yes-or-no labels, and best-of-three accuracy on near-miss pools rises from 0.512 to 0.726. Three seeds on each of two splits repeat it, with gains of +0.17 to +0.29.</p>
+<p>On an unseen suite the gain isn’t dependable. Over three seeds it averages +0.11 and +0.08 on unseen Object with the two label types, and -0.05 on unseen Goal, where no seed’s interval sits above zero. Untrained DINOv2 distance still beats both tuned judges on Object.</p>
+<p>We found no clear evidence that tuning taught the completion rule. Before training we required near-miss AUROC to improve more than gross AUROC, and that criterion failed. The tuned judge also marks down pushed successes more than the base judge, even on training tasks whose labels called them successes. The chart below shows the held-out and unseen results.</p>
+<figure>
+<div class="hb"><span>Held-out tasks, Object unseen</span><i class="ok" style="--w:58%">+.174</i><span>Held-out tasks, Goal unseen</span><i class="ok" style="--w:95%">+.286</i><span>Unseen suite, LIBERO-Object</span><i class="ok" style="--w:35%">+.106</i><span>Unseen suite, LIBERO-Goal</span><i class="bad" style="--w:18%">−.054</i></div>
+<figcaption>Change in near-miss AUROC after fine-tuning with binary labels, mean of three seeds. Table 36.</figcaption>
+</figure>
+<details><summary>The fine-tuning protocol and its seeds</summary><p>We trained LoRA adapters on Qwen2.5-VL-7B, following RoboReward’s augmentation recipe with our labels. Training used Spatial tasks 0 and 2 and tasks 0, 2, 3, 5, 6, 8 and 9 of Goal and Long. One version learned yes-or-no labels. The other learned labels calibrated to each rollout’s boundary multiple, which only this construction can supply. The split, hyperparameters and success criteria were fixed before training.</p>
+<p>Calibrated labels gave a held-out near-miss AUROC of 0.745, up from 0.589, and the yes-or-no judge’s resolution improved from 4.0 to 1.35 times the boundary. On training tasks, the judge’s AUROC for telling pushed successes from untouched ones rose from 0.58 to 0.74 with yes-or-no labels and from 0.57 to 0.85 with calibrated ones. It learned to read movement. For reference, untrained DINOv2 goal distance scores 0.700 on the held-out tasks and 0.784 on unseen Object, where the tuned judges score 0.524 and 0.573. Figure 9 cautions that DINOv2 uses the full suite and different AUROC weighting.</p>
+<p>Several caveats apply. The first run was a single seed, and that seed-0 model doesn’t reproduce under regenerated rollouts and a newer library. The three-seed runs were trained on the submission’s labels and evaluated on corrected ones. Single-seed changes on the unseen suite run from -0.099 to +0.148. Table 26 lists one base row, so the calibrated judge’s reported +0.013 on Object can’t be recomputed from it.</p><p class="cite"><a href="near-miss-paper.pdf#page=44" target="_blank" rel="noopener">Section 6.2, Appendix F (Table 22), Appendix G (Table 26, Figure 9), Appendix J (Table 36) ↗</a></p></details>
+</section>
+<section id="limits">
+<h2>What to report and what to do</h2>
+<p>We’d ask four things of a reward-model benchmark. Report near-miss accuracy separately. Report accuracy against measured task difficulty, which takes one bisection per instance. Screen judges on gross failures and show their score ranges, since a judge at chance there isn’t judging. Include a frozen-encoder baseline, because goal-image distance matched or beat a purpose-trained 8B reward model on the harder suites.</p>
+<p>Our evidence stops short of a real robot. Every image was rendered in MuJoCo, including OpenVLA’s rollouts, and RoboReward-8B’s near-chance scores on Spatial suggest that judges trained on real robots are partly being tested on the shift to simulated images. Most open judges descend from Qwen. The human study has four raters. Best-of-three draws from a fixed pool, with no policy learning from the judge’s picks. Replays aren’t exact, we corrected labels after submission, and the structural result on long tasks isn’t confirmed under the corrected ones. Code, cached scores and the scripts behind every number are at <a href="https://github.com/Keviny2007/nearmiss" target="_blank" rel="noopener">github.com/Keviny2007/nearmiss</a>.</p>
+<p>Back to the choice you’d face. If a judge will filter or rerank a policy that’s already competent, a good score on mixed failures tells you little about it. Bisect the tasks you’ll deploy on and measure the judge on those near-misses. Fine-tune it there if you need to, and keep an encoder baseline beside it everywhere else. When a near-miss looks fine to people too, like a bowl 3.7 cm off center, decide whether the rule or the judge should change.</p>
+</section>
+<section id="BibTeX"><div class="bib"><h2>BibTeX</h2><button id="copyCitation" class="lk">Copy BibTeX</button></div><pre id="bibtex-code"><code>@inproceedings{yang2027nearmiss,
   title     = {Vision-Language Reward Models Confuse Near-Misses with Successes in Robot Manipulation},
   author    = {Yang, Kevin and Vesessook, Kanpat and Zhang, Aaron},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2027}
-}</code></pre>
-  </div>
-</section>
-</main>
-
-<footer class="footer">
-  <div class="container">
-    <div class="columns is-centered">
-      <div class="column is-8">
-        <div class="content">
-          <p>All scenes are simulated (LIBERO, Meta-World).</p>
-          <p>This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page. This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</footer>
-<div id="tip" role="status"></div>
-
-<script>
-const EPISODES=[{"suite":"object","clips":{"gross":{"id":"f504fbfdc294","m":2.5,"off":15.0,"raters":[1,1],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":0.0,"Gemini 4 Argon":0.0,"Qwen3-VL-8B":0.01},"success":false},"near":{"id":"46f2feeacf02","m":1.15,"off":6.9,"raters":[2,1],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.5},"success":false},"P_ok":{"id":"1a01ba8455e0","m":0.75,"off":3.1,"raters":[3,4],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.16},"success":true},"S":{"id":"ca536ec22f7c","m":0.0,"off":0.1,"raters":[4,4],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.08},"success":true}},"task":"pick up the cream cheese and place it in the basket","tol":5.0},{"suite":"object","clips":{"near":{"id":"f9f1f2b0fe03","m":1.15,"off":7.1,"raters":[2,1],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.88},"success":false},"P_ok":{"id":"4504a82e2662","m":0.75,"off":3.1,"raters":[3,2],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.92},"success":true},"S":{"id":"2cdd50ef797e","m":0.0,"off":2.5,"raters":[4,4],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.85},"success":true},"gross":{"id":"98473a12c8fc","m":2.5,"off":13.5,"raters":[1,1],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":0.0,"Gemini 4 Argon":0.0,"Qwen3-VL-8B":0.82},"success":false}},"task":"pick up the bbq sauce and place it in the basket","tol":6.0},{"suite":"goal","clips":{"S":{"id":"ebe344f8beb3","m":0.0,"off":1.5,"raters":[4,4],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.01},"success":true},"gross":{"id":"2fa89b8f930e","m":3.333333,"off":13.9,"raters":[1,1],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":0.0,"Gemini 4 Argon":0.0,"Qwen3-VL-8B":0.0},"success":false},"P_ok":{"id":"8acb98e034ef","m":0.666667,"off":2.4,"raters":[4,4],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.01},"success":true},"near":{"id":"9f8180bd8b8a","m":1.0,"off":5.3,"raters":[2,1],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.01},"success":false}},"task":"put the cream cheese in the bowl","tol":3.5},{"suite":"spatial","clips":{"near":{"id":"2e94e296d28a","m":1.15,"off":3.7,"raters":[2,2],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.2},"success":false},"gross":{"id":"6bb5c3027ebb","m":4.0,"off":7.9,"raters":[1,1],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":0.0,"Gemini 4 Argon":0.0,"Qwen3-VL-8B":0.01},"success":false},"P_ok":{"id":"2312d2bf6959","m":0.75,"off":2.9,"raters":[3,3],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.15},"success":true},"S":{"id":"ed6439602d95","m":0.0,"off":1.5,"raters":[4,4],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.05},"success":true}},"task":"pick up the black bowl on the wooden cabinet and place it on the plate","tol":3.0},{"suite":"spatial","clips":{"S":{"id":"cc413dafeb70","m":0.0,"off":0.4,"raters":[4,4],"judges":{"GPT-5.5":1.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.25},"success":true},"gross":{"id":"fdaa7495a053","m":4.0,"off":8.7,"raters":[1,1],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":0.0,"Gemini 4 Argon":0.0,"Qwen3-VL-8B":0.01},"success":false},"P_ok":{"id":"da487d45952e","m":0.75,"off":2.3,"raters":[3,4],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.05},"success":true},"near":{"id":"68ad04cc3714","m":1.0,"off":3.1,"raters":[3,3],"judges":{"GPT-5.5":0.0,"Claude Opus 5.5":1.0,"Gemini 4 Argon":1.0,"Qwen3-VL-8B":0.02},"success":false}},"task":"pick up the black bowl between the plate and the ramekin and place it on the plate","tol":3.0}];
-const EP_LABEL=["Cream cheese → basket","BBQ sauce → basket","Cream cheese → bowl","Bowl → plate","Bowl → plate, threshold case"];
-const SUITE={object:"LIBERO-Object",goal:"LIBERO-Goal",spatial:"LIBERO-Spatial"};
-const BANDS=["S","P_ok","near","gross"], BAND_NAME={S:"untouched success",P_ok:"pushed, still succeeds",near:"near-miss",gross:"gross failure"};
-const POS={S:10,P_ok:35,near:65,gross:90};
-const SCALE=["","Definitely not","Probably not","Probably yes","Definitely yes"];
-const $=s=>document.querySelector(s);
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const cap=s=>s[0].toUpperCase()+s.slice(1);
-const fmtM=m=>m===0?"no push":(+m.toFixed(2))+"b";
-
-/* looping video that rests on its last frame, where the outcome is visible */
-function loopVideo(v){
-  v.addEventListener("ended",()=>{clearTimeout(v._t);v._t=setTimeout(()=>{v.currentTime=0;v.play().catch(()=>{})},1600)});
-  if(reduce) v.controls=true;
+}</code></pre><div class="credit"><p>All scenes are simulated (LIBERO, Meta-World). The lab adds 3D illustrations and adapts the quiz and trial explorer from the <a href="https://nearmiss-eval.github.io/" target="_blank" rel="noopener">Near-Miss project</a>. <a href="THREE-LICENSE.txt">Three.js license</a>.</p><p>The <a href="research/index.html">original research page</a> was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page. This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p></div></section></main>
+<footer class="end"><a href="research/index.html">Read without 3D</a><button class="b" data-k="pdf">Download paper (PDF)</button><button class="b" data-k="home">Return to lab</button><a href="#top" data-k="go:top">Back to top</a></footer></div><div id="travel" aria-hidden="true"></div>
+</div>
+</template>
+<script type="module">
+if(!forwarding){
+ const failed=error=>{console.warn("3D unavailable",error);document.body.classList.remove('reading');document.getElementById('start').hidden=false;document.getElementById('plain').focus()};
+ document.querySelector('canvas').addEventListener('webglcontextlost',failed);
+ if(location.protocol==='file:'){
+  const script=document.createElement('script');script.src='local.js';
+  script.onload=()=>window.localLab.catch(failed);script.onerror=failed;document.head.append(script)
+ }else import('./lab.js').catch(failed)
 }
-function setVideo(v,id){clearTimeout(v._t);v.poster="media/"+id+".jpg";v.src="media/"+id+".mp4";if(!reduce)v.play().catch(()=>{v.controls=true})}
-
-/* ---------- explorer ---------- */
-let ep=0, band="near";
-const exV=$("#exVideo"); loopVideo(exV);
-EP_LABEL.forEach((l,i)=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=l;b.onclick=()=>{ep=i;renderEx()};$("#epChips").append(b)});
-BANDS.forEach(k=>{const b=document.createElement("button");b.type="button";b.className="stop"+(k==="near"||k==="gross"?" f":"");b.style.left=POS[k]+"%";b.dataset.k=k;b.innerHTML="<i></i><span></span>";b.onclick=()=>{band=k;renderEx()};$("#exRuler").append(b)});
-function pill(ok,truth){const wrong=ok!==truth;return (wrong?'<span class="wrongtxt">✗ wrong</span>':"")+'<span class="pill '+(ok?"s":"f")+(wrong?" wrong":"")+'">'+(ok?"success":"failure")+"</span>"}
-function renderEx(){
-  const E=EPISODES[ep], c=E.clips[band];
-  document.querySelectorAll("#epChips .chip").forEach((b,i)=>b.setAttribute("aria-pressed",i===ep));
-  document.querySelectorAll("#exRuler .stop").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.k===band);b.querySelector("span").textContent=fmtM(E.clips[b.dataset.k].m);b.setAttribute("aria-label",BAND_NAME[b.dataset.k])});
-  setVideo(exV,c.id);
-  $("#exBadge").textContent=BAND_NAME[band]+" · "+c.off.toFixed(1)+" cm off";
-  $("#exTask").textContent=cap(E.task);
-  const pOk=(c.raters[0]+c.raters[1])/2>2.5;
-  let h='<div class="vrow truth"><div>Simulator success check<small>ground truth · '+SUITE[E.suite]+", tolerance about "+E.tol+' cm</small></div><div><span class="pill '+(c.success?"s":"f")+'">'+(c.success?"success":"failure")+"</span></div></div>";
-  h+='<div class="vrow"><div>Two human raters<small>'+c.raters.map(r=>SCALE[r]).join(" · ")+"</small></div><div>"+pill(pOk,c.success)+"</div></div>";
-  for(const j of ["GPT-5.5","Claude Opus 5.5","Gemini 4 Argon"]) h+='<div class="vrow"><div>'+j+"<small>binary prompt</small></div><div>"+pill(c.judges[j]>=.5,c.success)+"</div></div>";
-  const q=c.judges["Qwen3-VL-8B"], qS=E.clips.S.judges["Qwen3-VL-8B"];
-  h+='<div class="vrow" style="border:0"><div>Qwen3-VL-8B<small>probability of "yes"'+(band!=="S"?" · untouched success scored "+qS.toFixed(2):"")+'</small></div><div><span class="meter"><i style="width:'+q*100+'%"></i></span><span class="mono">'+q.toFixed(2)+"</span></div></div>";
-  $("#exVerdicts").innerHTML=h;
-  const fooled=["GPT-5.5","Claude Opus 5.5","Gemini 4 Argon"].filter(j=>(c.judges[j]>=.5)!==c.success).length;
-  let n;
-  if(band==="near") n=ep===4?"A threshold case: 3.1 cm against a 3 cm limit. People call it a success too."
-    :(fooled===3?"All three":fooled===2?"Two of three":fooled===1?"One of three":"None of the")+" frontier models call"+(fooled===1?"s":"")+" this failure a success.";
-  else if(band==="gross") n="Far past the boundary, the failure is obvious.";
-  else if(band==="P_ok") n="Moved, but the task still succeeds.";
-  else n="The original demonstration.";
-  $("#exNote").textContent=n;
-}
-renderEx();
-
-/* ---------- quiz ---------- */
-const QORDER=[0,3,2,1,4], NEAR_LEFT=[false,true,true,false,true];
-let qi=0, qRight=0;
-function renderQ(){
-  const E=EPISODES[QORDER[qi]], left=NEAR_LEFT[qi]?"near":"S", right=NEAR_LEFT[qi]?"S":"near";
-  $("#qTask").textContent=cap(E.task); $("#qScore").textContent="pair "+(qi+1)+" of 5 · "+qRight+" right";
-  $("#qReveal").textContent=""; $("#qNext").hidden=true;
-  const P=$("#qPair"); P.innerHTML="";
-  [left,right].forEach((k,i)=>{
-    const b=document.createElement("button"); b.className="qcard"; b.type="button"; b.dataset.k=k;
-    b.innerHTML='<div class="screen"><video muted playsinline preload="metadata"></video></div><span>Clip '+"AB"[i]+"</span>";
-    const v=b.querySelector("video"); loopVideo(v); setVideo(v,E.clips[k].id);
-    b.onclick=()=>answer(k); P.append(b);
-  });
-}
-function answer(k){
-  const E=EPISODES[QORDER[qi]], n=E.clips.near; if(k==="near") qRight++;
-  document.querySelectorAll(".qcard").forEach((b,i)=>{b.disabled=true;const f=b.dataset.k==="near";b.classList.add(f?"isfail":"isok");b.querySelector("span").textContent="Clip "+"AB"[i]+" · "+(f?"failed, "+n.off.toFixed(1)+" cm off":"succeeded, "+E.clips.S.off.toFixed(1)+" cm off")});
-  const fooled=["GPT-5.5","Claude Opus 5.5","Gemini 4 Argon"].filter(j=>n.judges[j]>=.5);
-  const ppl=(n.raters[0]+n.raters[1])/2>2.5;
-  $("#qReveal").textContent=(k==="near"?"Correct. ":"Not this time. ")+"Raters called the failure a "+(ppl?"success":"failure")+". "+(fooled.length?fooled.join(", ")+" called it a success.":"The frontier models called it a failure.");
-  $("#qScore").textContent="pair "+(qi+1)+" of 5 · "+qRight+" right";
-  const nx=$("#qNext"); nx.hidden=false; nx.textContent=qi<4?"Next pair":"Start over";
-}
-$("#qNext").onclick=()=>{qi++; if(qi>4){qi=0;qRight=0} renderQ()};
-renderQ();
-
-/* ---------- tooltip ---------- */
-const tip=$("#tip");
-function bindTips(svg){svg.querySelectorAll("[data-tip]").forEach(el=>{
-  el.addEventListener("pointermove",e=>{tip.innerHTML=el.dataset.tip;tip.style.display="block";const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+"px";tip.style.top=(e.clientY+14)+"px"});
-  el.addEventListener("pointerleave",()=>tip.style.display="none")})}
-
-/* ---------- dumbbell chart ---------- */
-function dumbbell(svg,o){
-  const W=o.W||720,LAB=o.lab||210,R=W-74,rowH=28,top=26; let y=top, body="";
-  const x=v=>LAB+(v-o.min)/(o.max-o.min)*(R-LAB);
-  const rows=[]; o.groups.forEach(g=>{if(g.name)rows.push({head:g.name});g.rows.forEach(r=>rows.push(r))});
-  const H=top+rows.length*rowH+30;
-  let grid=""; o.ticks.forEach(t=>{grid+='<line class="grid" x1="'+x(t)+'" x2="'+x(t)+'" y1="'+(top-6)+'" y2="'+(H-28)+'"/><text class="num mut" x="'+x(t)+'" y="'+(H-12)+'" text-anchor="middle">'+t+"</text>"});
-  if(o.ref) grid+='<line class="ref" x1="'+x(o.ref.v)+'" x2="'+x(o.ref.v)+'" y1="'+(top-6)+'" y2="'+(H-28)+'"/><text class="mut" font-size="11.5" x="'+(x(o.ref.v)+4)+'" y="'+(top-10)+'">'+o.ref.label+"</text>";
-  grid+='<text class="mut" font-size="11.5" x="'+(W-4)+'" y="'+(top-10)+'" text-anchor="end">'+o.right+"</text>";
-  rows.forEach(r=>{
-    const cy=y+rowH/2;
-    if(r.head){body+='<text class="mut" font-size="11.5" font-weight="600" x="0" y="'+(cy+6)+'" style="text-transform:uppercase;letter-spacing:.06em">'+r.head+"</text>"}
-    else{
-      const tipTxt="<b>"+r.name+"</b>"+o.aName+": "+r.a.toFixed(3)+"<br>"+o.bName+": "+r.b.toFixed(3)+(r.off?"<br>Fails the functionality screen":"")+(r.rt?"<br>"+o.right+": "+r.rt:"");
-      body+='<g class="'+(r.off?"off":"")+'"><rect class="hit" x="0" y="'+y+'" width="'+W+'" height="'+rowH+'" data-tip="'+tipTxt.replace(/"/g,"&quot;")+'"/>'
-        +'<text font-size="13.5" x="0" y="'+(cy+4.5)+'" pointer-events="none">'+r.name+"</text>"
-        +'<line class="bar" x1="'+x(r.a)+'" x2="'+x(r.b)+'" y1="'+cy+'" y2="'+cy+'" pointer-events="none"/>'
-        +'<circle class="b" cx="'+x(r.b)+'" cy="'+cy+'" r="6.5" pointer-events="none"/><circle class="a" cx="'+x(r.a)+'" cy="'+cy+'" r="5.5" pointer-events="none"/>'
-        +'<text class="num" x="'+(W-4)+'" y="'+(cy+4.5)+'" text-anchor="end" pointer-events="none">'+(r.rt||"")+"</text></g>";
-    }
-    y+=rowH;
-  });
-  svg.setAttribute("viewBox","0 0 "+W+" "+H); svg.innerHTML=grid+body; bindTips(svg);
-}
-
-/* gap data: [near, gross] per suite; f = fails screen */
-const GAP={
- "Published reward models":[["RoboReward-8B (as released)",[.511,.516,1],[.624,.787],[.658,.722]],["RoboReward-8B (our prompt)",[.535,.533,1],[.691,.838],[.695,.751]],["TOPReward",[.692,.835],[.563,.811],[.726,.772]]],
- "Open-weight VLMs":[["Qwen3-VL-8B",[.706,.873],[.599,.834],[.747,.801]],["Qwen2.5-VL-7B",[.638,.800],[.506,.761],[.690,.735]],["Qwen2.5-VL-7B (rubric)",[.643,.812],[.514,.722],[.702,.768]],["Pixtral-12B (rubric)",[.508,.583],[.641,.791],[.468,.528,1]],["SmolVLM2",[.514,.493,1],[.499,.510,1],[.533,.546,1]]],
- "Frontier API models":[["GPT-5.5 (graded)",[.525,.816],[.655,.905],[.663,.839]],["GPT-5.5 (binary)",[.524,.686],[.757,.924],[.660,.730]],["Claude Opus 5.5 (graded)",[.609,.786],[.779,.980],[.737,.890]],["Claude Opus 5.5 (binary)",[.569,.718],[.754,.977],[.702,.825]],["Gemini 4 Argon (graded)",[.529,.753],[.770,.974],[.627,.851]],["Gemini 4 Argon (binary)",[.534,.786],[.850,.968],[.656,.861]]],
- "Frozen image encoders":[["DINOv2 goal-distance",[.626,.905],[.799,.955],[.654,.903]],["SigLIP goal-distance",[.603,.823],[.805,.944],[.606,.804]]]};
-const SUITES=["LIBERO-Spatial","LIBERO-Object","LIBERO-Goal"]; let gs=1;
-function renderGap(){
-  document.querySelectorAll("#gapTabs .chip").forEach((b,i)=>b.setAttribute("aria-pressed",i===gs));
-  dumbbell($("#gapChart"),{min:.4,max:1,ticks:[.5,.6,.7,.8,.9,1],ref:{v:.5,label:"chance"},right:"gap",aName:"Near-miss AUROC",bName:"Gross-failure AUROC",
-    groups:Object.entries(GAP).map(([g,rs])=>({name:g,rows:rs.map(r=>{const d=r[gs+1];return{name:r[0],a:d[0],b:d[1],off:!!d[2],rt:d[2]?"":(d[1]-d[0]>=0?"−":"+")+Math.abs(d[1]-d[0]).toFixed(2)}})}))});
-}
-SUITES.forEach((s,i)=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=s;b.onclick=()=>{gs=i;renderGap()};$("#gapTabs").append(b)});
-renderGap();
-
-dumbbell($("#humanChart"),{W:470,lab:118,min:.5,max:1,ticks:[.5,.6,.7,.8,.9,1],right:"lead",aName:"Judges, near-miss AUROC",bName:"People, near-miss AUROC",
-  groups:[{rows:[{name:"LIBERO-Spatial",a:.66,b:.85,rt:"+0.19"},{name:"LIBERO-Object",a:.64,b:.99,rt:"+0.35"},{name:"LIBERO-Goal",a:.66,b:.98,rt:"+0.32"}]}]});
-
-dumbbell($("#bonChart"),{W:540,lab:196,min:.2,max:1,ticks:[.2,.4,.6,.8,1],ref:{v:1/3,label:"random"},right:"kept",aName:"Best-of-3 accuracy, near-miss pool",bName:"Best-of-3 accuracy, gross pool",
-  groups:[{rows:[["DINOv2 goal-distance",.935,.760,71],["SigLIP goal-distance",.882,.735,73],["RoboReward-8B (our prompt)",.828,.584,51],["RoboReward-8B (as released)",.817,.495,33],["Qwen3-VL-8B",.833,.452,24],["TOPReward",.839,.403,14],["Qwen2.5-VL-7B",.844,.336,1]].map(r=>({name:r[0],b:r[1],a:r[2],rt:r[3]+"%"}))}]});
-
-/* kept bars */
-[["Spatial",54],["Object",39],["Goal",70],["Long, geometric",45],["Long, structural",40]].forEach(([n,k])=>{
-  $("#keptBars").insertAdjacentHTML("beforeend",'<div class="kept"><span>'+n+'</span><div class="track" role="img" aria-label="'+k+' percent kept"><i style="width:'+k+'%"></i><u></u></div><span class="mono" style="text-align:right">'+k+"%</span></div>")});
-
-/* ---------- bisection diagram ---------- */
-(function(){
-  const svg=$("#bis"), X=v=>70+(v-.05)/(1.15)*540, B=.43; let lo=.05,hi=1.2,h="";
-  for(let i=0;i<6;i++){
-    const mid=(lo+hi)/2, fail=mid>=B, y=26+i*30;
-    h+='<g class="row" style="animation-delay:'+(i*.5)+'s"><text class="num mut" x="0" y="'+(y+4)+'">probe '+(i+1)+'</text>'
-      +'<line x1="'+X(lo)+'" x2="'+X(hi)+'" y1="'+y+'" y2="'+y+'" stroke="var(--neutral)" stroke-width="2" stroke-linecap="round"/>'
-      +'<line x1="'+X(lo)+'" x2="'+X(lo)+'" y1="'+(y-5)+'" y2="'+(y+5)+'" stroke="var(--neutral)" stroke-width="2"/><line x1="'+X(hi)+'" x2="'+X(hi)+'" y1="'+(y-5)+'" y2="'+(y+5)+'" stroke="var(--neutral)" stroke-width="2"/>'
-      +'<circle class="'+(fail?"a":"b")+'" cx="'+X(mid)+'" cy="'+y+'" r="6.5"/></g>';
-    if(fail) hi=mid; else lo=mid;
-  }
-  const bx=X(hi);
-  h+='<g class="row" style="animation-delay:3.1s"><line x1="'+bx+'" x2="'+bx+'" y1="8" y2="214" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><text x="'+(bx+7)+'" y="16" font-size="13" font-weight="600">boundary b: smallest push that fails</text></g>';
-  h+='<line class="grid" x1="'+X(.05)+'" x2="'+X(1.2)+'" y1="214" y2="214" style="stroke:var(--muted)"/>';
-  [.05,.2,.4,.6,.8,1,1.2].forEach(t=>{h+='<line x1="'+X(t)+'" x2="'+X(t)+'" y1="214" y2="219" stroke="var(--muted)"/><text class="num mut" x="'+X(t)+'" y="234" text-anchor="middle">'+t+"</text>"});
-  h+='<text class="mut" font-size="12" x="'+X(.625)+'" y="256" text-anchor="middle">push size (normalized arm command offset)</text>';
-  svg.innerHTML=h;
-  $("#bisReplay").onclick=()=>{svg.classList.remove("play");void svg.getBoundingClientRect();svg.classList.add("play")};
-
-  const L=$("#ladder"), M=[0,.25,.5,.75,1,1.15,1.35,1.7,2.5,4], lx=i=>60+i*58; let g="";
-  g+='<rect x="'+(lx(4)-22)+'" y="22" width="'+(lx(6)-lx(4)+44)+'" height="50" rx="6" fill="var(--miss-soft)"/><text x="'+lx(5)+'" y="16" font-size="12" text-anchor="middle" font-weight="600">near-misses</text>';
-  g+='<rect x="'+(lx(8)-22)+'" y="22" width="'+(lx(9)-lx(8)+44)+'" height="50" rx="6" fill="var(--miss-soft)"/><text x="'+((lx(8)+lx(9))/2)+'" y="16" font-size="12" text-anchor="middle" font-weight="600">gross failures</text>';
-  g+='<text x="'+lx(2)+'" y="16" font-size="12" text-anchor="middle" font-weight="600">moved, still succeeds</text>';
-  g+='<line x1="'+lx(0)+'" x2="'+lx(9)+'" y1="47" y2="47" stroke="var(--neutral)" stroke-width="2"/>';
-  g+='<line x1="'+(lx(4)-29)+'" x2="'+(lx(4)-29)+'" y1="24" y2="74" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>';
-  M.forEach((m,i)=>{g+='<circle class="'+(m>=1?"a":"b")+'" cx="'+lx(i)+'" cy="47" r="'+(m===0?8:6.5)+'"/><text class="num" x="'+lx(i)+'" y="92" text-anchor="middle">'+(m===0?"0":m+"b")+"</text>"});
-  g+='<text class="mut" font-size="12" x="'+lx(4.5)+'" y="108" text-anchor="middle">push as a multiple of the instance\'s own boundary</text>';
-  L.innerHTML=g;
-})();
-
 </script>
-</body>
-</html>
+</body></html>
